@@ -164,7 +164,7 @@ export function FormulaBuilderCard({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+      className="rounded-md border border-slate-200 bg-white p-5"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
@@ -173,15 +173,15 @@ export function FormulaBuilderCard({
           </h3>
           <p className="text-xs text-slate-500">
             Variáveis disponíveis:{" "}
-            <code className="rounded bg-slate-100 px-1 py-0.5 text-indigo-700">
+            <code className="rounded-sm bg-zinc-100 px-1 py-0.5 font-mono text-obsidian">
               largura_mm
             </code>
             ,{" "}
-            <code className="rounded bg-slate-100 px-1 py-0.5 text-indigo-700">
+            <code className="rounded-sm bg-zinc-100 px-1 py-0.5 font-mono text-obsidian">
               altura_mm
             </code>
             ,{" "}
-            <code className="rounded bg-slate-100 px-1 py-0.5 text-indigo-700">
+            <code className="rounded-sm bg-zinc-100 px-1 py-0.5 font-mono text-obsidian">
               profundidade_mm
             </code>{" "}
             | Funções:{" "}
@@ -193,12 +193,12 @@ export function FormulaBuilderCard({
       </div>
 
       {errorMsg && (
-        <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+        <div className="mb-4 rounded-md border border-rose-300/80 bg-rose-50/75 px-3 py-2 text-xs font-medium text-rose-800">
           {errorMsg}
         </div>
       )}
       {successMsg && (
-        <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+        <div className="mb-4 rounded-md border border-emerald-300/80 bg-emerald-50/75 px-3 py-2 text-xs font-medium text-emerald-800">
           {successMsg}
         </div>
       )}
@@ -214,7 +214,7 @@ export function FormulaBuilderCard({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Ex: Balcão Pia MDF 18mm 3 Gavetas"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-obsidian focus:outline-none focus:ring-1 focus:ring-obsidian"
           />
         </div>
         <div>
@@ -224,7 +224,7 @@ export function FormulaBuilderCard({
           <select
             value={niche}
             onChange={(e) => setNiche(e.target.value as TemplateNiche)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-obsidian focus:outline-none focus:ring-1 focus:ring-obsidian"
           >
             <option value="MARCENARIA">Marcenaria</option>
             <option value="VIDRACARIA">Vidraçaria</option>
@@ -243,7 +243,7 @@ export function FormulaBuilderCard({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Especificação padrão para orçamento e produção"
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-obsidian focus:outline-none focus:ring-1 focus:ring-obsidian"
         />
       </div>
 
@@ -256,7 +256,7 @@ export function FormulaBuilderCard({
             type="number"
             value={minWidthMm}
             onChange={(e) => setMinWidthMm(Math.trunc(Number(e.target.value) || 0))}
-            className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums"
+            className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums"
           />
         </div>
         <div>
@@ -267,7 +267,7 @@ export function FormulaBuilderCard({
             type="number"
             value={maxWidthMm}
             onChange={(e) => setMaxWidthMm(Math.trunc(Number(e.target.value) || 0))}
-            className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums"
+            className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums"
           />
         </div>
         <div>
@@ -278,7 +278,7 @@ export function FormulaBuilderCard({
             type="number"
             value={minHeightMm}
             onChange={(e) => setMinHeightMm(Math.trunc(Number(e.target.value) || 0))}
-            className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums"
+            className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums"
           />
         </div>
         <div>
@@ -289,7 +289,7 @@ export function FormulaBuilderCard({
             type="number"
             value={maxHeightMm}
             onChange={(e) => setMaxHeightMm(Math.trunc(Number(e.target.value) || 0))}
-            className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums"
+            className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums"
           />
         </div>
         <div className="flex items-end pb-1.5">
@@ -298,7 +298,7 @@ export function FormulaBuilderCard({
               type="checkbox"
               checked={allowDepth}
               onChange={(e) => setAllowDepth(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+              className="h-4 w-4 rounded-sm border-slate-300 text-obsidian"
             />
             Exige Profundidade
           </label>
@@ -306,42 +306,42 @@ export function FormulaBuilderCard({
       </div>
 
       {/* Medidas de Bancada de Teste para validação ao vivo */}
-      <div className="mt-4 rounded-lg border border-indigo-100 bg-indigo-50/60 p-3">
-        <span className="mb-2 block text-xs font-bold text-indigo-900">
+      <div className="mt-4 rounded-md border border-slate-300 bg-zinc-100/70 p-3">
+        <span className="mb-2 block text-xs font-bold text-obsidian">
           Bancada de Teste ao Vivo (medidas usadas no botão &quot;Testar Fórmula&quot;)
         </span>
         <div className="grid grid-cols-3 gap-2">
           <div>
-            <label className="block text-[11px] font-medium text-indigo-800">
+            <label className="block text-[11px] font-medium text-slate-700">
               largura_mm
             </label>
             <input
               type="number"
               value={testWidthMm}
               onChange={(e) => setTestWidthMm(Math.trunc(Number(e.target.value) || 0))}
-              className="w-full rounded border border-indigo-200 bg-white px-2 py-1 text-xs tabular-nums"
+              className="w-full rounded-sm border border-slate-300 bg-white px-2 py-1 font-mono text-xs tabular-nums"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-indigo-800">
+            <label className="block text-[11px] font-medium text-slate-700">
               altura_mm
             </label>
             <input
               type="number"
               value={testHeightMm}
               onChange={(e) => setTestHeightMm(Math.trunc(Number(e.target.value) || 0))}
-              className="w-full rounded border border-indigo-200 bg-white px-2 py-1 text-xs tabular-nums"
+              className="w-full rounded-sm border border-slate-300 bg-white px-2 py-1 font-mono text-xs tabular-nums"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-indigo-800">
+            <label className="block text-[11px] font-medium text-slate-700">
               profundidade_mm
             </label>
             <input
               type="number"
               value={testDepthMm}
               onChange={(e) => setTestDepthMm(Math.trunc(Number(e.target.value) || 0))}
-              className="w-full rounded border border-indigo-200 bg-white px-2 py-1 text-xs tabular-nums"
+              className="w-full rounded-sm border border-slate-300 bg-white px-2 py-1 font-mono text-xs tabular-nums"
             />
           </div>
         </div>
@@ -355,7 +355,7 @@ export function FormulaBuilderCard({
           <button
             type="button"
             onClick={addRule}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-zinc-100"
           >
             <Plus className="h-3.5 w-3.5" />
             Adicionar Insumo
@@ -367,7 +367,7 @@ export function FormulaBuilderCard({
           return (
             <div
               key={rule.key}
-              className="rounded-lg border border-slate-200 bg-slate-50 p-3"
+              className="rounded-md border border-slate-200 bg-zinc-100/60 p-3"
             >
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
                 <div className="sm:col-span-4">
@@ -381,7 +381,7 @@ export function FormulaBuilderCard({
                         material_id: Number(e.target.value),
                       })
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                    className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                   >
                     {materials.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -402,7 +402,7 @@ export function FormulaBuilderCard({
                     onChange={(e) =>
                       updateRule(rule.key, { quantity_formula: e.target.value })
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs"
+                    className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs"
                   />
                 </div>
 
@@ -416,7 +416,7 @@ export function FormulaBuilderCard({
                     onChange={(e) =>
                       updateRule(rule.key, { waste_percent_str: e.target.value })
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums"
+                    className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums"
                   />
                 </div>
 
@@ -425,7 +425,7 @@ export function FormulaBuilderCard({
                     <button
                       type="button"
                       onClick={() => removeRule(rule.key)}
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                      className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
                       title="Remover regra"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -442,7 +442,7 @@ export function FormulaBuilderCard({
                     onChange={(e) =>
                       updateRule(rule.key, { round_up_unit: e.target.checked })
                     }
-                    className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                    className="h-3.5 w-3.5 rounded-sm border-slate-300 text-obsidian"
                   />
                   Arredondar para unidade inteira acima (ceil)
                 </label>
@@ -451,7 +451,7 @@ export function FormulaBuilderCard({
                   type="button"
                   onClick={() => handleTestFormula(rule)}
                   disabled={rule.testing}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-obsidian hover:bg-zinc-100"
                 >
                   <FlaskConical className="h-3.5 w-3.5" />
                   {rule.testing ? "Testando..." : "Testar Fórmula"}
@@ -491,7 +491,7 @@ export function FormulaBuilderCard({
         <button
           type="submit"
           disabled={saving || materials.length === 0}
-          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+          className="rounded-md bg-obsidian px-4 py-2 text-sm font-semibold text-ice transition hover:bg-graphite disabled:opacity-50"
         >
           {saving ? "Salvando Template..." : "Salvar Template Paramétrico"}
         </button>

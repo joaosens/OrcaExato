@@ -145,7 +145,7 @@ export default function CatalogPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-obsidian">
             Catálogo de Insumos & Engenharias
           </h1>
           <p className="text-sm text-slate-500">
@@ -153,13 +153,13 @@ export default function CatalogPage() {
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1 shadow-sm">
+        <div className="inline-flex rounded-md border border-slate-200 bg-zinc-100 p-1">
           <button
             type="button"
             onClick={() => setTab("materials")}
             className={`rounded-md px-4 py-1.5 text-xs font-bold transition ${
               tab === "materials"
-                ? "bg-indigo-600 text-white"
+                ? "bg-obsidian text-ice"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
@@ -170,7 +170,7 @@ export default function CatalogPage() {
             onClick={() => setTab("templates")}
             className={`rounded-md px-4 py-1.5 text-xs font-bold transition ${
               tab === "templates"
-                ? "bg-indigo-600 text-white"
+                ? "bg-obsidian text-ice"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
@@ -180,7 +180,7 @@ export default function CatalogPage() {
       </div>
 
       {matError && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800">
+        <div className="rounded-md border border-rose-300/80 bg-rose-50/75 px-4 py-3 text-xs font-semibold text-rose-800">
           {matError}
         </div>
       )}
@@ -189,11 +189,11 @@ export default function CatalogPage() {
         <div className="space-y-6">
           <form
             onSubmit={handleCreateMaterial}
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            className="rounded-md border border-slate-200 bg-white p-5"
           >
             <div className="mb-3 flex items-center gap-2">
-              <PackagePlus className="h-4 w-4 text-indigo-600" />
-              <h2 className="text-sm font-bold text-slate-900">
+              <PackagePlus className="h-4 w-4 text-obsidian" />
+              <h2 className="font-display text-sm font-bold text-obsidian">
                 Cadastrar Novo Insumo
               </h2>
             </div>
@@ -208,7 +208,7 @@ export default function CatalogPage() {
                   value={newCode}
                   onChange={(e) => setNewCode(e.target.value)}
                   placeholder="MDF-CARV-18"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs uppercase"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs uppercase"
                 />
               </div>
               <div className="sm:col-span-4">
@@ -221,7 +221,7 @@ export default function CatalogPage() {
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Chapa MDF Carvalho Hannover 18mm"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-xs"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -233,7 +233,7 @@ export default function CatalogPage() {
                   onChange={(e) =>
                     setNewCategory(e.target.value as MaterialCategory)
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs"
+                  className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs"
                 >
                   <option value="CHAPA">Chapa</option>
                   <option value="VIDRO">Vidro</option>
@@ -249,7 +249,7 @@ export default function CatalogPage() {
                 <select
                   value={newUnit}
                   onChange={(e) => setNewUnit(e.target.value as UnitType)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs"
+                  className="w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-xs"
                 >
                   <option value="M2">m²</option>
                   <option value="ML">m</option>
@@ -266,14 +266,14 @@ export default function CatalogPage() {
                   required
                   value={newCostInput}
                   onChange={(e) => setNewCostInput(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-right text-xs font-bold tabular-nums"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-right font-mono text-xs font-bold tabular-nums"
                 />
               </div>
               <div className="flex items-end sm:col-span-1">
                 <button
                   type="submit"
                   disabled={creatingMat}
-                  className="w-full rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                  className="w-full rounded-md bg-obsidian px-3 py-2 text-xs font-semibold text-ice transition hover:bg-graphite disabled:opacity-50"
                 >
                   {creatingMat ? "..." : "Criar"}
                 </button>
@@ -281,7 +281,7 @@ export default function CatalogPage() {
             </div>
 
             {newUnit === "M2" && (
-              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-slate-50 p-3 text-xs">
+              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-sm border border-slate-200/80 bg-zinc-100/70 p-3 text-xs">
                 <span className="font-semibold text-slate-600">
                   Dimensões padrão da chapa para Corte 2D:
                 </span>
@@ -311,10 +311,10 @@ export default function CatalogPage() {
             )}
           </form>
 
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-md border border-slate-200 bg-white">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <thead className="border-b border-slate-200 bg-zinc-100/90 text-xs font-semibold uppercase tracking-wider text-slate-600">
                   <tr>
                     <th className="px-5 py-3">Código</th>
                     <th className="px-5 py-3">Insumo</th>
@@ -356,7 +356,7 @@ export default function CatalogPage() {
                             }))
                           }
                           aria-label={`Custo de ${m.name}`}
-                          className="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 text-right text-sm font-bold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                          className="w-28 rounded-md border border-slate-300 px-2.5 py-1.5 text-right font-mono text-sm font-bold text-slate-900 tabular-nums focus:border-obsidian focus:outline-none focus:ring-1 focus:ring-obsidian"
                         />
                       </td>
                       <td className="px-5 py-3 text-right">
@@ -364,7 +364,7 @@ export default function CatalogPage() {
                           type="button"
                           onClick={() => void handleSaveMaterialPrice(m)}
                           disabled={savingMatId === m.id}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-zinc-100 hover:text-obsidian"
                         >
                           {savedMatId === m.id ? (
                             <>
@@ -401,12 +401,12 @@ export default function CatalogPage() {
             {templates.map((tpl) => (
               <div
                 key={tpl.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="rounded-md border border-slate-200 bg-white p-5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <Layers className="h-4 w-4 text-indigo-600" />
+                      <Layers className="h-4 w-4 text-obsidian" />
                       <h3 className="text-base font-bold text-slate-900">
                         {tpl.name}
                       </h3>
@@ -415,12 +415,12 @@ export default function CatalogPage() {
                       {tpl.description}
                     </p>
                   </div>
-                  <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">
+                  <span className="rounded-sm border border-slate-300 bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-bold text-obsidian">
                     {getNicheLabel(tpl.niche)}
                   </span>
                 </div>
 
-                <div className="mt-3 flex flex-wrap gap-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 tabular-nums">
+                <div className="mt-3 flex flex-wrap gap-3 rounded-sm border border-slate-200/80 bg-zinc-100/70 px-3 py-2 font-mono text-xs text-slate-600 tabular-nums">
                   <span>
                     Largura: {tpl.min_width_mm}–{tpl.max_width_mm} mm
                   </span>
@@ -436,7 +436,7 @@ export default function CatalogPage() {
                   {(tpl.bom_rules ?? []).map((rule) => (
                     <div
                       key={rule.id}
-                      className="rounded-lg border border-slate-100 p-2.5 text-xs"
+                      className="rounded-sm border border-slate-200 p-2.5 text-xs"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-semibold text-slate-800">
@@ -447,7 +447,7 @@ export default function CatalogPage() {
                           {getUnitLabel(rule.unit_type)}
                         </span>
                       </div>
-                      <p className="mt-1 font-mono text-[11px] text-indigo-700">
+                      <p className="mt-1 font-mono text-[11px] text-obsidian">
                         {rule.quantity_formula}
                       </p>
                       <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">

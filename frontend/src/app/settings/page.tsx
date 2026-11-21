@@ -141,7 +141,7 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-obsidian">
           Regras Financeiras Globais & Pix
         </h1>
         <p className="text-sm text-slate-500">
@@ -152,22 +152,22 @@ export default function SettingsPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <form
           onSubmit={handleSave}
-          className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7"
+          className="space-y-5 rounded-md border border-slate-200 bg-white p-6 lg:col-span-7"
         >
           {errorMsg && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800">
+            <div className="rounded-md border border-rose-300/80 bg-rose-50/75 px-3 py-2 text-xs font-semibold text-rose-800">
               {errorMsg}
             </div>
           )}
           {savedOk && (
-            <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
+            <div className="flex items-center gap-2 rounded-md border border-emerald-300/80 bg-emerald-50/75 px-3 py-2 text-xs font-semibold text-emerald-800">
               <CheckCircle2 className="h-4 w-4" />
               <span>Parâmetros financeiros e Pix atualizados com sucesso!</span>
             </div>
           )}
 
           <div className="space-y-3">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600">
+            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-600">
               Identificação da Empresa (Cabeçalho de PDFs e Portal)
             </h2>
             <div>
@@ -179,7 +179,7 @@ export default function SettingsPage() {
                 required
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -192,7 +192,7 @@ export default function SettingsPage() {
                   required
                   value={cnpj}
                   onChange={(e) => setCnpj(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm tabular-nums"
                 />
               </div>
               <div>
@@ -204,14 +204,14 @@ export default function SettingsPage() {
                   required
                   value={phoneWhatsapp}
                   onChange={(e) => setPhoneWhatsapp(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm tabular-nums"
                 />
               </div>
             </div>
           </div>
 
           <div className="space-y-3 border-t border-slate-100 pt-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600">
+            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-600">
               Alíquotas & Trava de Margem (Markup por Dentro)
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -224,7 +224,7 @@ export default function SettingsPage() {
                   required
                   value={taxPercent}
                   onChange={(e) => setTaxPercent(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-right text-sm font-bold tabular-nums"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-right text-sm font-bold tabular-nums"
                 />
               </div>
               <div>
@@ -236,7 +236,7 @@ export default function SettingsPage() {
                   required
                   value={commissionPercent}
                   onChange={(e) => setCommissionPercent(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-right text-sm font-bold tabular-nums"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-right text-sm font-bold tabular-nums"
                 />
               </div>
               <div>
@@ -248,7 +248,7 @@ export default function SettingsPage() {
                   required
                   value={targetMarginPercent}
                   onChange={(e) => setTargetMarginPercent(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-right text-sm font-bold text-indigo-700 tabular-nums"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-right font-mono text-sm font-bold text-obsidian tabular-nums"
                 />
               </div>
               <div>
@@ -260,7 +260,7 @@ export default function SettingsPage() {
                   required
                   value={minMarginPercent}
                   onChange={(e) => setMinMarginPercent(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-right text-sm font-bold text-emerald-700 tabular-nums"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-right text-sm font-bold text-emerald-700 tabular-nums"
                 />
               </div>
             </div>
@@ -279,7 +279,7 @@ export default function SettingsPage() {
                     Math.max(1, Math.trunc(Number(e.target.value) || 7))
                   )
                 }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
+                className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm tabular-nums"
               />
             </div>
           </div>
@@ -288,7 +288,7 @@ export default function SettingsPage() {
           <div className="space-y-3 border-t border-slate-100 pt-4">
             <div className="flex items-center gap-2">
               <QrCode className="h-4 w-4 text-emerald-600" />
-              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600">
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-600">
                 Recebimento de Sinal via Pix (Portal do Cliente)
               </h2>
             </div>
@@ -303,7 +303,7 @@ export default function SettingsPage() {
                   value={pixKey}
                   onChange={(e) => setPixKey(e.target.value)}
                   placeholder="27419830000154"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-sm"
                 />
               </div>
               <div>
@@ -315,7 +315,7 @@ export default function SettingsPage() {
                   required
                   value={downPaymentPercent}
                   onChange={(e) => setDownPaymentPercent(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-right text-sm font-bold text-emerald-700 tabular-nums"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-right text-sm font-bold text-emerald-700 tabular-nums"
                 />
               </div>
               <div>
@@ -328,7 +328,7 @@ export default function SettingsPage() {
                   value={pixMerchantName}
                   onChange={(e) => setPixMerchantName(e.target.value)}
                   placeholder="ATELIER METAIS E VIDROS"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm uppercase"
                 />
               </div>
               <div>
@@ -341,7 +341,7 @@ export default function SettingsPage() {
                   value={pixMerchantCity}
                   onChange={(e) => setPixMerchantCity(e.target.value)}
                   placeholder="SAO PAULO"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm uppercase"
                 />
               </div>
             </div>
@@ -351,7 +351,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={saving || !isFormulaValid}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-md bg-obsidian px-5 py-2.5 text-sm font-semibold text-ice transition hover:bg-graphite disabled:opacity-50"
             >
               <Save className="h-4 w-4" />
               {saving ? "Salvando..." : "Salvar Regras & Pix"}
@@ -360,10 +360,10 @@ export default function SettingsPage() {
         </form>
 
         {/* Painel Preview do Divisor de Margem Real */}
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5">
+        <div className="space-y-4 rounded-md border border-slate-200 bg-white p-6 lg:col-span-5">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-base font-bold text-slate-900">
+            <ShieldCheck className="h-5 w-5 text-obsidian" />
+            <h2 className="font-display text-base font-bold text-obsidian">
               Simulação do Divisor de Margem
             </h2>
           </div>
@@ -373,7 +373,7 @@ export default function SettingsPage() {
             <strong>divisor real sobre o preço de venda</strong> para garantir sua margem líquida após impostos e comissões.
           </p>
 
-          <div className="space-y-2 rounded-xl bg-slate-50 p-4 text-sm tabular-nums">
+          <div className="space-y-2 rounded-sm border border-slate-200/80 bg-zinc-100/70 p-4 text-sm tabular-nums">
             <div className="flex justify-between text-slate-600">
               <span>Imposto + Comissão + Margem Alvo:</span>
               <strong className="text-slate-900">
@@ -382,7 +382,7 @@ export default function SettingsPage() {
             </div>
             <div className="flex justify-between text-slate-600">
               <span>Divisor de Precificação:</span>
-              <strong className="text-indigo-700">
+              <strong className="font-mono text-obsidian">
                 {formatBpsToPercent(divisorBps)}
               </strong>
             </div>
@@ -403,7 +403,7 @@ export default function SettingsPage() {
           </div>
 
           {!isFormulaValid && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800">
+            <div className="rounded-md border border-rose-300/80 bg-rose-50/75 p-3 text-xs font-semibold text-rose-800">
               Atenção: a margem mínima deve ser menor ou igual à margem alvo, e a soma das deduções deve ser inferior a 95,00%.
             </div>
           )}

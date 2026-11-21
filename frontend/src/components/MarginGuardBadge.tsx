@@ -31,36 +31,37 @@ export function MarginGuardBadge({
         ? "WARNING"
         : "HEALTHY");
 
-  let wrapperClass = "border-emerald-200 bg-emerald-50 text-emerald-900";
+  let wrapperClass =
+    "border-emerald-300/80 bg-emerald-50/75 text-emerald-900";
   let title = "Margem Saudável";
   let Icon = CheckCircle2;
 
   if (derivedHealth === "BLOCKED") {
-    wrapperClass = "border-rose-300 bg-rose-50 text-rose-900";
+    wrapperClass = "border-rose-300/80 bg-rose-50/75 text-rose-900";
     title = "Margem Bloqueada pela Diretoria";
     Icon = ShieldAlert;
   } else if (derivedHealth === "WARNING") {
-    wrapperClass = "border-amber-300 bg-amber-50 text-amber-900";
+    wrapperClass = "border-amber-300/80 bg-amber-50/75 text-amber-900";
     title = "Atenção: Margem Próxima do Piso";
     Icon = AlertTriangle;
   }
 
   return (
-    <div className={`rounded-xl border p-3.5 ${wrapperClass}`}>
+    <div className={`rounded-md border p-3.5 ${wrapperClass}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
           <Icon className="h-5 w-5 shrink-0" />
           <div>
-            <p className="text-sm font-bold">{title}</p>
+            <p className="font-display text-sm font-bold">{title}</p>
             {hasInternalNumbers ? (
-              <p className="text-xs opacity-85 tabular-nums">
+              <p className="font-mono text-xs opacity-85 tabular-nums">
                 Piso travado: {formatBpsToPercent(minMarginBps)}
                 {typeof targetMarginBps === "number"
                   ? ` · Alvo: ${formatBpsToPercent(targetMarginBps)}`
                   : ""}
               </p>
             ) : typeof minAllowedPriceCents === "number" ? (
-              <p className="text-xs opacity-85 tabular-nums">
+              <p className="font-mono text-xs opacity-85 tabular-nums">
                 Preço mínimo autorizado: {formatCentsToBRL(minAllowedPriceCents)}
               </p>
             ) : (
@@ -72,15 +73,15 @@ export function MarginGuardBadge({
         </div>
         {hasInternalNumbers ? (
           <div className="text-right">
-            <span className="block text-[11px] font-medium uppercase tracking-wide opacity-80">
+            <span className="block font-mono text-[10px] font-medium uppercase tracking-wide opacity-80">
               Margem Líq.
             </span>
-            <span className="text-lg font-extrabold tabular-nums">
+            <span className="font-mono text-lg font-extrabold tabular-nums">
               {formatBpsToPercent(effectiveMarginBps)}
             </span>
           </div>
         ) : (
-          <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider">
+          <span className="rounded-sm border border-current/20 bg-white/80 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider">
             {derivedHealth === "HEALTHY"
               ? "Liberado"
               : derivedHealth === "WARNING"

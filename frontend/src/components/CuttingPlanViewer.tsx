@@ -42,7 +42,7 @@ export function CuttingPlanViewer({
 
   if (plan.material_plans.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+      <div className="rounded-md border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
         Este orçamento não utiliza chapas ou vidros em m² para geração de plano de corte 2D.
       </div>
     );
@@ -58,7 +58,7 @@ export function CuttingPlanViewer({
     <div className="space-y-5">
       {/* KPIs Consolidados */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-md border border-slate-200 bg-white p-4">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Total de Chapas
           </span>
@@ -70,7 +70,7 @@ export function CuttingPlanViewer({
           </span>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-md border border-slate-200 bg-white p-4">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Aproveitamento Geral
           </span>
@@ -80,7 +80,7 @@ export function CuttingPlanViewer({
           <span className="text-xs text-slate-500">Área útil cortada</span>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-md border border-slate-200 bg-white p-4">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Perda / Retalho
           </span>
@@ -90,7 +90,7 @@ export function CuttingPlanViewer({
           <span className="text-xs text-slate-500">Sobra após guilhotina</span>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-md border border-slate-200 bg-white p-4">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Parâmetros de Serra
           </span>
@@ -104,7 +104,7 @@ export function CuttingPlanViewer({
       </div>
 
       {/* Controles de Serra & Rotação + Seleção de Material */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap items-center gap-2">
           {plan.material_plans.map((mp) => {
             const active = mp.material_code === activeMat.material_code;
@@ -116,9 +116,9 @@ export function CuttingPlanViewer({
                   setSelectedMaterialCode(mp.material_code);
                   setSelectedSheetIdx(0);
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-bold transition ${
                   active
-                    ? "border-slate-900 bg-slate-900 text-white"
+                    ? "border-obsidian bg-obsidian text-ice"
                     : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
                 }`}
               >
@@ -159,7 +159,7 @@ export function CuttingPlanViewer({
                 checked={plan.allow_rotation}
                 disabled={loading}
                 onChange={(e) => onParamsChange(plan.kerf_mm, e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                className="h-4 w-4 rounded-sm border-slate-300 text-obsidian"
               />
               <RotateCw className="h-3.5 w-3.5 text-slate-500" />
               <span>Permitir Rotação 90°</span>
@@ -169,7 +169,7 @@ export function CuttingPlanViewer({
       </div>
 
       {/* Seletor de Chapas do Material */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rounded-md border border-slate-200 bg-white p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-slate-900">
@@ -194,10 +194,10 @@ export function CuttingPlanViewer({
                 key={sh.sheet_index}
                 type="button"
                 onClick={() => setSelectedSheetIdx(idx)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold tabular-nums transition ${
+                className={`rounded-md px-3 py-1.5 font-mono text-xs font-bold tabular-nums transition ${
                   idx === safeSheetIdx
-                    ? "bg-indigo-600 text-white"
-                    : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                    ? "bg-obsidian text-ice"
+                    : "border border-slate-200 bg-zinc-100/70 text-slate-700 hover:bg-zinc-200"
                 }`}
               >
                 Chapa #{sh.sheet_index} ({formatBpsToPercent(sh.utilization_bps)})
@@ -207,7 +207,7 @@ export function CuttingPlanViewer({
         </div>
 
         {/* Visualizador SVG 2D Proporcional */}
-        <div className="overflow-hidden rounded-xl border-2 border-slate-800 bg-slate-100 p-2">
+        <div className="overflow-hidden rounded-md border-2 border-obsidian bg-zinc-100 p-2">
           <svg
             viewBox={`0 0 ${activeSheet.sheet_width_mm} ${activeSheet.sheet_height_mm}`}
             className="h-auto max-h-[460px] w-full bg-white"
@@ -308,7 +308,7 @@ export function CuttingPlanViewer({
 
         {/* Tabela de Peças da Chapa Atual + Retalhos */}
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="overflow-hidden rounded-lg border border-slate-200 lg:col-span-8">
+          <div className="overflow-hidden rounded-md border border-slate-200 lg:col-span-8">
             <div className="bg-slate-50 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-slate-600">
               Peças na Chapa #{activeSheet.sheet_index} ({activeSheet.placements.length})
             </div>
@@ -339,7 +339,7 @@ export function CuttingPlanViewer({
                       <td className="px-3.5 py-2">
                         <div className="flex flex-wrap gap-1">
                           {pl.rotated && (
-                            <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800">
+                            <span className="rounded-sm border border-slate-300 bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-obsidian">
                               90°
                             </span>
                           )}
@@ -360,7 +360,7 @@ export function CuttingPlanViewer({
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-slate-200 lg:col-span-4">
+          <div className="overflow-hidden rounded-md border border-slate-200 lg:col-span-4">
             <div className="bg-slate-50 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-slate-600">
               Retalhos Aproveitáveis ({activeSheet.offcuts.length})
             </div>

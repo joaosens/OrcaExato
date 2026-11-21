@@ -57,7 +57,7 @@ export default function WorkshopOrderDetailPage() {
 
   if (error || !order) {
     return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
+      <div className="rounded-md border border-rose-300/80 bg-rose-50/75 p-6 text-sm text-rose-800">
         {error ?? "Ordem de produção não encontrada."}
       </div>
     );
@@ -75,7 +75,7 @@ export default function WorkshopOrderDetailPage() {
             Voltar às Ordens da Oficina
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-obsidian tabular-nums">
               Ordem {order.quote_number}
             </h1>
             <span className="rounded-md bg-slate-200 px-2 py-0.5 text-xs font-bold text-slate-800">
@@ -93,7 +93,7 @@ export default function WorkshopOrderDetailPage() {
           href={api.getBomPdfUrl(order.id)}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-slate-800"
+          className="inline-flex items-center gap-2 rounded-md bg-obsidian px-4 py-2.5 text-xs font-bold text-ice transition hover:bg-graphite"
         >
           <FileSpreadsheet className="h-4 w-4" />
           Baixar Ordem de Produção (PDF)
@@ -101,23 +101,23 @@ export default function WorkshopOrderDetailPage() {
       </div>
 
       {order.notes && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-950">
+        <div className="rounded-md border border-amber-300/80 bg-amber-50/75 p-4 text-xs text-amber-950">
           <strong className="font-bold uppercase tracking-wider">Observações: </strong>
           {order.notes}
         </div>
       )}
 
       {/* Mapa Consolidado Físico (SEM preços ou custos) */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-900 px-5 py-3 text-white">
-          <Package className="h-4 w-4 text-amber-400" />
-          <h2 className="text-sm font-bold">
+      <section className="overflow-hidden rounded-md border border-slate-200 bg-white">
+        <div className="flex items-center gap-2 border-b border-steel/40 bg-obsidian px-5 py-3 text-ice">
+          <Package className="h-4 w-4 text-silver" />
+          <h2 className="font-display text-sm font-bold">
             Mapa Físico de Separação de Insumos (Sem Custos)
           </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+            <thead className="border-b border-slate-200 bg-zinc-100/90 text-xs font-semibold uppercase text-slate-600">
               <tr>
                 <th className="px-5 py-3">Código</th>
                 <th className="px-5 py-3">Material / Mão de Obra</th>
@@ -147,14 +147,14 @@ export default function WorkshopOrderDetailPage() {
 
       {/* Itens Físicos */}
       <section className="space-y-3">
-        <h2 className="text-base font-bold text-slate-900">
+        <h2 className="font-display text-base font-bold text-obsidian">
           Peças e Medidas de Fabricação ({order.items.length})
         </h2>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {order.items.map((item, idx) => (
             <div
               key={item.id}
-              className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+              className="overflow-hidden rounded-md border border-slate-200 bg-white"
             >
               <div className="border-b border-slate-200 bg-slate-50 px-4 py-3">
                 <p className="text-sm font-bold text-slate-900">
@@ -194,8 +194,8 @@ export default function WorkshopOrderDetailPage() {
       {/* Plano de Corte 2D */}
       <section className="space-y-3">
         <div className="flex items-center gap-2">
-          <Scissors className="h-5 w-5 text-indigo-600" />
-          <h2 className="text-base font-bold text-slate-900">
+          <Scissors className="h-5 w-5 text-obsidian" />
+          <h2 className="font-display text-base font-bold text-obsidian">
             Plano de Corte 2D Guilhotinado (Chapas & Vidros)
           </h2>
         </div>

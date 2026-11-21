@@ -105,9 +105,9 @@ export default function PublicQuotePortalPage() {
   if (loadError || !quote) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16">
-        <div className="rounded-2xl border border-rose-200 bg-white p-6 text-center shadow-sm">
-          <AlertTriangle className="mx-auto h-10 w-10 text-rose-500" />
-          <h1 className="mt-3 text-lg font-bold text-slate-900">
+        <div className="rounded-md border border-rose-300/80 bg-white p-6 text-center">
+          <AlertTriangle className="mx-auto h-10 w-10 text-rose-700" />
+          <h1 className="mt-3 font-display text-lg font-bold text-obsidian">
             Proposta não localizada
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -121,18 +121,18 @@ export default function PublicQuotePortalPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
       {/* Cabeçalho da Empresa (sem menu admin) */}
-      <header className="rounded-2xl bg-slate-900 p-5 text-white shadow-md sm:p-6">
+      <header className="rounded-md border border-steel/40 bg-obsidian p-5 text-ice shadow-lg sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-block rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-200">
+              <span className="inline-block rounded-sm border border-silver/25 bg-graphite px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-silver">
                 Proposta Comercial Digital
               </span>
-              <span className="inline-block rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-200">
+              <span className="inline-block rounded-sm border border-emerald-500/40 bg-emerald-950/50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
                 Revisão v{quote.revision_number}
               </span>
             </div>
-            <h1 className="mt-2 text-xl font-extrabold tracking-tight sm:text-2xl">
+            <h1 className="mt-2 font-display text-xl font-bold tracking-tight text-ice sm:text-2xl">
               {quote.company.company_name}
             </h1>
             <p className="mt-1 text-xs text-slate-300 tabular-nums">
@@ -154,11 +154,11 @@ export default function PublicQuotePortalPage() {
 
       <main className="mt-5 space-y-5">
         {/* Dados do Cliente */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="rounded-md border border-slate-200 bg-white p-5">
           <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
             Preparado para
           </p>
-          <h2 className="mt-1 text-lg font-bold text-slate-900">
+          <h2 className="mt-1 font-display text-lg font-bold text-obsidian">
             {quote.customer_name}
           </h2>
           <p className="text-xs text-slate-500">
@@ -168,7 +168,7 @@ export default function PublicQuotePortalPage() {
         </section>
 
         {/* Itens da Proposta */}
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="overflow-hidden rounded-md border border-slate-200 bg-white">
           <div className="border-b border-slate-100 px-5 py-3.5">
             <h3 className="text-sm font-bold text-slate-900">
               Escopo e Especificações Sob Medida
@@ -182,7 +182,7 @@ export default function PublicQuotePortalPage() {
                 className="flex flex-col justify-between gap-2 px-5 py-4 sm:flex-row sm:items-center"
               >
                 <div>
-                  <span className="text-xs font-semibold text-indigo-600">
+                  <span className="font-mono text-xs font-semibold text-obsidian">
                     Item {idx + 1} · {item.template_name}
                   </span>
                   <p className="text-sm font-bold text-slate-900">
@@ -230,7 +230,7 @@ export default function PublicQuotePortalPage() {
               <span className="text-base font-bold text-slate-900">
                 Valor Total
               </span>
-              <span className="text-2xl font-extrabold text-indigo-700 tabular-nums">
+              <span className="font-mono text-2xl font-bold text-obsidian tabular-nums">
                 {formatCentsToBRL(quote.total_final_cents)}
               </span>
             </div>
@@ -239,7 +239,7 @@ export default function PublicQuotePortalPage() {
 
         {/* Pagamento de Sinal via Pix (EMVCo BRCode + QR Code SVG) */}
         {quote.pix_brcode && quote.pix_qr_svg && quote.status !== "REJECTED" && (
-          <section className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-md border border-emerald-300/80 bg-white p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <QrCode className="h-5 w-5 text-emerald-600" />
@@ -252,19 +252,19 @@ export default function PublicQuotePortalPage() {
                   </p>
                 </div>
               </div>
-              <span className="rounded-lg bg-emerald-50 px-3 py-1.5 text-base font-extrabold text-emerald-800 tabular-nums">
+              <span className="rounded-sm border border-emerald-300/80 bg-emerald-50/75 px-3 py-1.5 font-mono text-base font-bold text-emerald-800 tabular-nums">
                 {formatCentsToBRL(quote.down_payment_cents)}
               </span>
             </div>
 
             <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row sm:items-start">
               <div
-                className="h-44 w-44 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white p-2 shadow-inner [&>svg]:h-full [&>svg]:w-full"
+                className="h-44 w-44 shrink-0 overflow-hidden rounded-md border border-slate-200 bg-white p-2 shadow-inner [&>svg]:h-full [&>svg]:w-full"
                 dangerouslySetInnerHTML={{ __html: quote.pix_qr_svg }}
               />
 
               <div className="w-full space-y-3">
-                <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+                <div className="rounded-sm border border-slate-200/80 bg-zinc-100/70 p-3 text-xs text-slate-600">
                   <p>
                     <strong className="text-slate-900">Favorecido:</strong>{" "}
                     {quote.pix_merchant_name}
@@ -284,12 +284,12 @@ export default function PublicQuotePortalPage() {
                       type="text"
                       readOnly
                       value={quote.pix_brcode}
-                      className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-[11px] text-slate-700"
+                      className="w-full rounded-md border border-slate-300 bg-zinc-100/70 px-3 py-2 font-mono text-[11px] text-slate-700"
                     />
                     <button
                       type="button"
                       onClick={() => void handleCopyPix()}
-                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md bg-obsidian px-4 py-2 text-xs font-bold text-ice transition hover:bg-graphite"
                     >
                       {copiedPix ? (
                         <>
@@ -311,7 +311,7 @@ export default function PublicQuotePortalPage() {
         )}
 
         {quote.notes && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section className="rounded-md border border-slate-200 bg-white p-5">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Condições Comerciais e Observações
             </h3>
@@ -323,7 +323,7 @@ export default function PublicQuotePortalPage() {
 
         {/* Card de Status / Aprovação em 1 Clique */}
         {quote.status === "APPROVED" ? (
-          <section className="rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-6 text-emerald-950 shadow-sm">
+          <section className="rounded-md border border-emerald-300/80 bg-emerald-50/75 p-6 text-emerald-950">
             <div className="flex items-start gap-3">
               <CheckCircle2 className="mt-0.5 h-7 w-7 shrink-0 text-emerald-600" />
               <div>
@@ -344,7 +344,7 @@ export default function PublicQuotePortalPage() {
             </div>
           </section>
         ) : quote.status === "REJECTED" || quote.is_expired ? (
-          <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-900 shadow-sm">
+          <section className="rounded-md border border-amber-300/80 bg-amber-50/75 p-5 text-amber-900">
             <div className="flex items-start gap-3">
               <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-amber-600" />
               <div>
@@ -363,10 +363,10 @@ export default function PublicQuotePortalPage() {
         ) : (
           <form
             onSubmit={handleApprove}
-            className="rounded-2xl border-2 border-indigo-200 bg-white p-5 shadow-md sm:p-6"
+            className="rounded-md border border-obsidian bg-white p-5 sm:p-6"
           >
             <div className="flex items-center gap-2">
-              <FileCheck2 className="h-5 w-5 text-indigo-600" />
+              <FileCheck2 className="h-5 w-5 text-obsidian" />
               <h3 className="text-base font-extrabold text-slate-900">
                 Aprovar Orçamento Agora
               </h3>
@@ -376,7 +376,7 @@ export default function PublicQuotePortalPage() {
             </p>
 
             {approveError && (
-              <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800">
+              <div className="mt-3 rounded-md border border-rose-300/80 bg-rose-50/75 px-3 py-2 text-xs font-semibold text-rose-800">
                 {approveError}
               </div>
             )}
@@ -393,7 +393,7 @@ export default function PublicQuotePortalPage() {
                   value={approverName}
                   onChange={(e) => setApproverName(e.target.value)}
                   placeholder="Seu nome completo"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className="w-full rounded-md border border-slate-300 px-3.5 py-2.5 text-sm focus:border-obsidian focus:outline-none focus:ring-1 focus:ring-obsidian"
                 />
               </div>
               <div>
@@ -407,7 +407,7 @@ export default function PublicQuotePortalPage() {
                   value={approverDoc}
                   onChange={(e) => setApproverDoc(e.target.value)}
                   placeholder="000.000.000-00"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className="w-full rounded-md border border-slate-300 px-3.5 py-2.5 font-mono text-sm tabular-nums focus:border-obsidian focus:outline-none focus:ring-1 focus:ring-obsidian"
                 />
               </div>
             </div>
@@ -415,7 +415,7 @@ export default function PublicQuotePortalPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-md bg-emerald-800 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-900 disabled:opacity-50"
             >
               <ShieldCheck className="h-5 w-5" />
               {submitting

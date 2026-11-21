@@ -197,7 +197,7 @@ export default function NewQuoteSimulatorPage() {
   return (
     <form onSubmit={handleSubmitQuote} className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-obsidian">
           Simulador de Orçamento CPQ
         </h1>
         <p className="text-sm text-slate-500">
@@ -210,8 +210,8 @@ export default function NewQuoteSimulatorPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Coluna Esquerda: Cliente + Itens */}
         <div className="space-y-6 lg:col-span-7">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="mb-3 text-base font-bold text-slate-900">
+          <div className="rounded-md border border-slate-200 bg-white p-5">
+            <h2 className="mb-3 font-display text-base font-bold text-obsidian">
               Dados do Cliente
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -225,7 +225,7 @@ export default function NewQuoteSimulatorPage() {
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Ex: Juliana Martins Arquitetura"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-obsidian focus:outline-none focus:ring-1 focus:ring-obsidian"
                 />
               </div>
 
@@ -239,7 +239,7 @@ export default function NewQuoteSimulatorPage() {
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="(11) 99999-0000"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-obsidian focus:outline-none focus:ring-1 focus:ring-obsidian"
                 />
               </div>
 
@@ -252,7 +252,7 @@ export default function NewQuoteSimulatorPage() {
                   value={customerDocument}
                   onChange={(e) => setCustomerDocument(e.target.value)}
                   placeholder="000.000.000-00"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-obsidian focus:outline-none focus:ring-1 focus:ring-obsidian"
                 />
               </div>
             </div>
@@ -266,7 +266,7 @@ export default function NewQuoteSimulatorPage() {
             onChange={setItems}
           />
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-md border border-slate-200 bg-white p-5">
             <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-700">
               Observações e Condições Comerciais (visível ao cliente)
             </label>
@@ -274,17 +274,17 @@ export default function NewQuoteSimulatorPage() {
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-obsidian focus:outline-none focus:ring-1 focus:ring-obsidian"
             />
           </div>
         </div>
 
         {/* Coluna Direita: Sticky Financial Summary & Margin Guard */}
         <div className="lg:col-span-5">
-          <div className="sticky top-20 space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="sticky top-20 space-y-4 rounded-md border border-slate-200 bg-white p-5">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="font-display text-base font-bold text-obsidian">
                   {isSeller ? "Resumo Comercial & Alçada" : "Resumo Financeiro & Trava"}
                 </h2>
                 <p className="text-xs text-slate-500">
@@ -294,14 +294,14 @@ export default function NewQuoteSimulatorPage() {
                 </p>
               </div>
               {simulating && (
-                <span className="text-xs font-medium text-indigo-600">
+                <span className="font-mono text-xs font-medium text-slate-600">
                   Calculando...
                 </span>
               )}
             </div>
 
             {simError && (
-              <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800">
+              <div className="flex items-start gap-2 rounded-md border border-rose-300/80 bg-rose-50/75 p-3 text-xs font-medium text-rose-800">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{simError}</span>
               </div>
@@ -320,7 +320,7 @@ export default function NewQuoteSimulatorPage() {
 
                 {!isSeller &&
                 typeof simulation.total_direct_cost_cents === "number" ? (
-                  <div className="space-y-2 rounded-xl bg-slate-50 p-4 text-sm">
+                  <div className="space-y-2 rounded-sm border border-slate-200/80 bg-zinc-100/70 p-4 text-sm">
                     <div className="flex justify-between text-slate-600">
                       <span>Custo Direto (Materiais + MO)</span>
                       <span className="font-semibold text-slate-900 tabular-nums">
@@ -368,9 +368,9 @@ export default function NewQuoteSimulatorPage() {
                     )}
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600">
+                  <div className="flex items-center justify-between rounded-sm border border-slate-200/80 bg-zinc-100/70 px-4 py-3 text-xs text-slate-600">
                     <span className="inline-flex items-center gap-1.5 font-medium">
-                      <ShieldCheck className="h-4 w-4 text-indigo-600" />
+                      <ShieldCheck className="h-4 w-4 text-obsidian" />
                       Valor Mínimo Autorizado
                     </span>
                     <strong className="text-sm text-slate-900 tabular-nums">
@@ -380,7 +380,7 @@ export default function NewQuoteSimulatorPage() {
                 )}
 
                 {/* Controle de Desconto com Alerta de Teto */}
-                <div className="rounded-xl border border-slate-200 p-4">
+                <div className="rounded-md border border-slate-200 p-4">
                   <div className="mb-1.5 flex items-center justify-between">
                     <label className="text-xs font-bold text-slate-700">
                       Desconto Comercial (R$)
@@ -388,7 +388,7 @@ export default function NewQuoteSimulatorPage() {
                     <button
                       type="button"
                       onClick={handleApplyMaxDiscount}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-obsidian underline-offset-2 hover:underline"
                     >
                       <Sparkles className="h-3 w-3" />
                       Teto: {formatCentsToBRL(simulation.max_discount_cents)}
@@ -399,10 +399,10 @@ export default function NewQuoteSimulatorPage() {
                     type="text"
                     value={discountInput}
                     onChange={(e) => setDiscountInput(e.target.value)}
-                    className={`w-full rounded-lg border px-3 py-2 text-right text-base font-bold tabular-nums focus:outline-none focus:ring-2 ${
+                    className={`w-full rounded-md border px-3 py-2 text-right font-mono text-base font-bold tabular-nums focus:outline-none focus:ring-1 ${
                       simulation.is_margin_allowed
-                        ? "border-slate-300 text-slate-900 focus:border-indigo-500 focus:ring-indigo-200"
-                        : "border-rose-400 bg-rose-50 text-rose-900 focus:ring-rose-200"
+                        ? "border-slate-300 text-obsidian focus:border-obsidian focus:ring-obsidian"
+                        : "border-rose-400 bg-rose-50/75 text-rose-900 focus:ring-rose-300"
                     }`}
                   />
 
@@ -421,7 +421,7 @@ export default function NewQuoteSimulatorPage() {
                   />
 
                   {!simulation.is_margin_allowed && (
-                    <div className="mt-2 flex items-start gap-2 rounded-lg bg-rose-100/80 px-2.5 py-2 text-xs font-semibold text-rose-900">
+                    <div className="mt-2 flex items-start gap-2 rounded-sm border border-rose-300/80 bg-rose-50/75 px-2.5 py-2 text-xs font-semibold text-rose-900">
                       <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                       <span className="tabular-nums">
                         Desconto bloqueado! Máximo permitido:{" "}
@@ -454,7 +454,7 @@ export default function NewQuoteSimulatorPage() {
                     <span className="text-base font-bold text-slate-900">
                       Valor Final ao Cliente
                     </span>
-                    <span className="text-2xl font-extrabold text-indigo-700 tabular-nums">
+                    <span className="font-mono text-2xl font-bold text-obsidian tabular-nums">
                       {formatCentsToBRL(simulation.total_final_cents)}
                     </span>
                   </div>
@@ -471,7 +471,7 @@ export default function NewQuoteSimulatorPage() {
                 onChange={(e) =>
                   setQuoteStatus(e.target.value as "SENT" | "DRAFT")
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
               >
                 <option value="SENT">Enviado ao Cliente (Pronto para Aprovação)</option>
                 <option value="DRAFT">Salvar como Rascunho</option>
@@ -479,7 +479,7 @@ export default function NewQuoteSimulatorPage() {
             </div>
 
             {submitError && (
-              <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800">
+              <div className="rounded-md border border-rose-300/80 bg-rose-50/75 p-3 text-xs font-semibold text-rose-800">
                 {submitError}
               </div>
             )}
@@ -489,7 +489,7 @@ export default function NewQuoteSimulatorPage() {
               disabled={
                 submitting || !simulation || !simulation.is_margin_allowed
               }
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+              className="flex w-full items-center justify-center gap-2 rounded-md bg-obsidian px-4 py-3 text-sm font-bold text-ice transition hover:bg-graphite disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
             >
               {!simulation?.is_margin_allowed ? (
                 <>

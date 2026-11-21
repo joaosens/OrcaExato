@@ -94,7 +94,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-obsidian">
             Dashboard Comercial
           </h1>
           <p className="text-sm text-slate-500">
@@ -108,14 +108,14 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => void loadDashboard()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-zinc-100"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             Atualizar
           </button>
           <Link
             href="/quotes/new"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+            className="inline-flex items-center gap-1.5 rounded-md bg-obsidian px-4 py-2 text-sm font-semibold text-ice transition hover:bg-graphite"
           >
             <Plus className="h-4 w-4" />
             Novo Orçamento CPQ
@@ -124,7 +124,7 @@ export default function DashboardPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+        <div className="rounded-md border border-rose-300/80 bg-rose-50/75 p-4 text-sm text-rose-800">
           <p className="font-semibold">Falha ao conectar com a API:</p>
           <p className="mt-1">{error}</p>
         </div>
@@ -136,12 +136,12 @@ export default function DashboardPage() {
           isAdmin ? "lg:grid-cols-4" : "lg:grid-cols-3"
         }`}
       >
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-md border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Pipeline em Aberto
             </span>
-            <Wallet className="h-4 w-4 text-indigo-600" />
+            <Wallet className="h-4 w-4 text-obsidian" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">
             {formatCentsToBRL(metrics.open_pipeline_cents)}
@@ -151,7 +151,7 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-md border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Total Aprovado
@@ -166,12 +166,12 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-md border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Taxa de Conversão
             </span>
-            <Percent className="h-4 w-4 text-indigo-600" />
+            <Percent className="h-4 w-4 text-obsidian" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">
             {formatBpsToPercent(metrics.conversion_rate_bps)}
@@ -182,7 +182,7 @@ export default function DashboardPage() {
         </div>
 
         {isAdmin && typeof metrics.average_margin_bps === "number" && (
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-md border border-slate-200 bg-white p-5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Margem Líquida Média
@@ -200,10 +200,10 @@ export default function DashboardPage() {
       </section>
 
       {/* Lista de Orçamentos Recentes */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-md border border-slate-200 bg-white">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-4">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="font-display text-base font-bold text-obsidian">
               Orçamentos Recentes
             </h2>
             <p className="text-xs text-slate-500">
@@ -217,7 +217,7 @@ export default function DashboardPage() {
               type="button"
               onClick={() => void handleSeedDemo()}
               disabled={seeding}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-obsidian transition hover:bg-zinc-200"
             >
               <Database className="h-3.5 w-3.5" />
               {seeding ? "Populando..." : "Popular Exemplos"}
@@ -236,7 +236,7 @@ export default function DashboardPage() {
             </p>
             <Link
               href="/quotes/new"
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-obsidian px-4 py-2 text-xs font-semibold text-ice transition hover:bg-graphite"
             >
               <Plus className="h-4 w-4" />
               Criar Primeiro Orçamento
@@ -245,7 +245,7 @@ export default function DashboardPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <thead className="border-b border-slate-200 bg-zinc-100/90 text-xs font-semibold uppercase tracking-wider text-slate-600">
                 <tr>
                   <th className="px-5 py-3">Código</th>
                   <th className="px-5 py-3">Cliente</th>
@@ -261,7 +261,7 @@ export default function DashboardPage() {
               <tbody className="divide-y divide-slate-100">
                 {data.quotes.map((quote) => (
                   <tr key={quote.id} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-3.5 font-semibold text-indigo-700 tabular-nums">
+                    <td className="px-5 py-3.5 font-mono font-semibold text-obsidian tabular-nums">
                       <Link href={`/quotes/${quote.id}`} className="hover:underline">
                         {quote.quote_number}
                       </Link>
@@ -304,7 +304,7 @@ export default function DashboardPage() {
                           title="Baixar PDF Cliente"
                           className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
                         >
-                          <FileText className="h-3.5 w-3.5 text-indigo-600" />
+                          <FileText className="h-3.5 w-3.5 text-obsidian" />
                           <span className="hidden xl:inline">PDF</span>
                         </a>
                         {isAdmin && (
@@ -339,7 +339,7 @@ export default function DashboardPage() {
                         </button>
                         <Link
                           href={`/quotes/${quote.id}`}
-                          className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-800"
+                          className="inline-flex items-center gap-1 rounded-md bg-obsidian px-2.5 py-1 text-xs font-semibold text-ice transition hover:bg-graphite"
                         >
                           <span>Abrir</span>
                           <ExternalLink className="h-3 w-3" />

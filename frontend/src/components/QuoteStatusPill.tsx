@@ -7,31 +7,31 @@ const STATUS_STYLE: Record<
 > = {
   DRAFT: {
     label: "Rascunho",
-    className: "border-slate-200 bg-slate-100 text-slate-700",
+    className: "border-zinc-300 bg-zinc-100 text-zinc-700",
   },
   SENT: {
     label: "Enviado",
-    className: "border-indigo-200 bg-indigo-50 text-indigo-700",
+    className: "border-slate-300 bg-slate-100 text-slate-800",
   },
   APPROVED: {
     label: "Aprovado",
-    className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    className: "border-emerald-300/80 bg-emerald-50/75 text-emerald-800",
   },
   REJECTED: {
     label: "Recusado",
-    className: "border-rose-200 bg-rose-50 text-rose-700",
+    className: "border-rose-300/80 bg-rose-50/75 text-rose-800",
   },
 };
 
 export function QuoteStatusPill({ status }: { status: QuoteStatus }) {
   const cfg = STATUS_STYLE[status] ?? {
     label: status,
-    className: "border-slate-200 bg-slate-100 text-slate-700",
+    className: "border-zinc-300 bg-zinc-100 text-zinc-700",
   };
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cfg.className}`}
+      className={`inline-flex items-center rounded-sm border px-2 py-0.5 font-mono text-[11px] font-semibold ${cfg.className}`}
     >
       {cfg.label}
     </span>

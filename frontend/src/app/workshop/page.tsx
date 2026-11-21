@@ -37,7 +37,7 @@ export default function WorkshopOrdersPage() {
         <div>
           <div className="flex items-center gap-2">
             <Wrench className="h-5 w-5 text-amber-600" />
-            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-obsidian">
               Painel da Oficina & Corte 2D
             </h1>
           </div>
@@ -49,7 +49,7 @@ export default function WorkshopOrdersPage() {
         <button
           type="button"
           onClick={() => void loadOrders()}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-zinc-100"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           Atualizar
@@ -57,14 +57,14 @@ export default function WorkshopOrdersPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+        <div className="rounded-md border border-rose-300/80 bg-rose-50/75 p-4 text-sm text-rose-800">
           {error}
         </div>
       )}
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 bg-slate-900 px-5 py-3.5 text-white">
-          <h2 className="text-sm font-bold">
+      <section className="overflow-hidden rounded-md border border-slate-200 bg-white">
+        <div className="border-b border-steel/40 bg-obsidian px-5 py-3.5 text-ice">
+          <h2 className="font-display text-sm font-bold">
             Ordens de Produção Ativas ({orders.length})
           </h2>
         </div>
@@ -80,7 +80,7 @@ export default function WorkshopOrdersPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <thead className="border-b border-slate-200 bg-zinc-100/90 text-xs font-semibold uppercase tracking-wider text-slate-600">
                 <tr>
                   <th className="px-5 py-3">Ordem / Rev.</th>
                   <th className="px-5 py-3">Cliente / Obra</th>
@@ -97,7 +97,7 @@ export default function WorkshopOrdersPage() {
                     <td className="px-5 py-3.5 font-bold text-slate-900 tabular-nums">
                       <Link
                         href={`/workshop/${order.id}`}
-                        className="text-indigo-700 hover:underline"
+                        className="font-mono font-semibold text-obsidian hover:underline"
                       >
                         {order.quote_number}
                       </Link>
@@ -133,7 +133,7 @@ export default function WorkshopOrdersPage() {
                         </a>
                         <Link
                           href={`/workshop/${order.id}`}
-                          className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-800"
+                          className="inline-flex items-center gap-1 rounded-md bg-obsidian px-2.5 py-1 text-xs font-semibold text-ice transition hover:bg-graphite"
                         >
                           <Scissors className="h-3 w-3" />
                           <span>Plano de Corte</span>
