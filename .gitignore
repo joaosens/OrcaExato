@@ -1,0 +1,30 @@
+# Python / Backend
+backend/.venv/
+.venv/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+*.db
+*.sqlite3
+backend/*.db
+backend/data/
+
+# Frontend / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+npm-debug.log*
+dist/
+build/
+
+# Environment & IDE
+.env
+.env.local
+.env.prod
+.env.*
+!.env.example
+!.env.prod.example
+.DS_Store
+Thumbs.db

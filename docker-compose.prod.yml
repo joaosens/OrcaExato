@@ -1,0 +1,95 @@
+services:
+  orcaexato-backend:
+    container_name: orcaexato-backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: .env.prod
+        required: false
+    environment:
+      ENV: ${ENV:-production}
+      DEBUG: ${DEBUG:-false}
+      APP_DOMAIN: ${APP_DOMAIN:-orcaexato.senslabs.com.br}
+      API_DOMAIN: ${API_DOMAIN:-api-orcaexato.senslabs.com.br}
+      ACME_EMAIL: ${ACME_EMAIL:-contato@senslabs.com.br}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://orcaexato.senslabs.com.br}
+      POSTGRES_USER: ${POSTGRES_USER:-orcaexato}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: ${POSTGRES_DB:-orcaexato}
+      DATABASE_URL: ${DATABASE_URL}
+      SECRET_KEY: ${SECRET_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
+      MERCADOPAGO_ACCESS_TOKEN: ${MERCADOPAGO_ACCESS_TOKEN:-}
+      MERCADOPAGO_PUBLIC_KEY: ${MERCADOPAGO_PUBLIC_KEY:-}
+      MERCADOPAGO_WEBHOOK_SECRET: ${MERCADOPAGO_WEBHOOK_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-smtp-relay.brevo.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_TLS: ${SMTP_TLS:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Sens Labs}
+      EMAIL_FROM: ${EMAIL_FROM:-contato@senslabs.com.br}
+      AUTO_SEED_ON_STARTUP: ${AUTO_SEED_ON_STARTUP:-true}
+      DEMO_DEFAULT_PASSWORD: ${DEMO_DEFAULT_PASSWORD:-demo123}
+      PBKDF2_ITERATIONS: ${PBKDF2_ITERATIONS:-200000}
+      MAX_FORMULA_LENGTH: ${MAX_FORMULA_LENGTH:-300}
+      MAX_TOTAL_DEDUCTION_BPS: ${MAX_TOTAL_DEDUCTION_BPS:-9500}
+      MARGIN_WARNING_BUFFER_BPS: ${MARGIN_WARNING_BUFFER_BPS:-300}
+      DEFAULT_SHEET_WIDTH_MM: ${DEFAULT_SHEET_WIDTH_MM:-2750}
+      DEFAULT_SHEET_HEIGHT_MM: ${DEFAULT_SHEET_HEIGHT_MM:-1850}
+      DEFAULT_CUTTING_KERF_MM: ${DEFAULT_CUTTING_KERF_MM:-4}
+      DEFAULT_PIX_MERCHANT_CITY: ${DEFAULT_PIX_MERCHANT_CITY:-SAO PAULO}
+    mem_limit: 512m
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - senslabs_shared
+
+  orcaexato-frontend:
+    container_name: orcaexato-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN:-api-orcaexato.senslabs.com.br}
+        NEXT_PUBLIC_ENV: ${ENV:-production}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: https://${API_DOMAIN:-api-orcaexato.senslabs.com.br}
+    depends_on:
+      orcaexato-backend:
+        condition: service_healthy
+    mem_limit: 256m
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - senslabs_shared
+
+networks:
+  senslabs_shared:
+    external: true
