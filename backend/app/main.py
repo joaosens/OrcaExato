@@ -22,9 +22,9 @@ from app.seed import seed_database
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Inicializa esquema do banco (migrando v0.1 legado) e popula seed multi-tenant."""
+    """Inicializa esquema do banco (migrando v0.1 legado) e popula seed apenas fora de produção."""
     create_db_and_tables(engine)
-    if settings.AUTO_SEED_ON_STARTUP:
+    if settings.AUTO_SEED_ON_STARTUP and not settings.is_production:
         with Session(engine) as session:
             seed_database(session)
     yield

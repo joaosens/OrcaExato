@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   Check,
   Copy,
-  Database,
   ExternalLink,
   FileText,
   Percent,
@@ -28,7 +27,6 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
-  const [seeding, setSeeding] = useState(false);
   const [role, setRole] = useState<UserRole>("ADMIN");
 
   const loadDashboard = async () => {
@@ -72,16 +70,6 @@ export default function DashboardPage() {
     }
   };
 
-  const handleSeedDemo = async () => {
-    setSeeding(true);
-    try {
-      await api.seedDemo();
-      await loadDashboard();
-    } finally {
-      setSeeding(false);
-    }
-  };
-
   const metrics = data?.metrics ?? {
     open_pipeline_cents: 0,
     approved_total_cents: 0,
@@ -105,6 +93,12 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/landing"
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-zinc-100"
+          >
+            Landing &amp; Simulador Público
+          </Link>
           <button
             type="button"
             onClick={() => void loadDashboard()}
@@ -212,17 +206,6 @@ export default function DashboardPage() {
                 : "Acesse detalhes, revisões comerciais, baixe o PDF do cliente ou copie o link de aprovação."}
             </p>
           </div>
-          {isAdmin && data && data.quotes.length === 0 && (
-            <button
-              type="button"
-              onClick={() => void handleSeedDemo()}
-              disabled={seeding}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-obsidian transition hover:bg-zinc-200"
-            >
-              <Database className="h-3.5 w-3.5" />
-              {seeding ? "Populando..." : "Popular Exemplos"}
-            </button>
-          )}
         </div>
 
         {loading && !data ? (

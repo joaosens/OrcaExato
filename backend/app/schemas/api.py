@@ -50,6 +50,17 @@ class DemoLoginRequest(BaseModel):
     tenant_slug: str = Field(default="atelier-metais", min_length=2, max_length=64)
 
 
+class RegisterWorkspaceRequest(BaseModel):
+    company_name: str = Field(min_length=2, max_length=160)
+    workspace_slug: Optional[str] = Field(default=None, max_length=64)
+    cnpj: str = Field(default="00.000.000/0001-00", min_length=4, max_length=24)
+    phone_whatsapp: str = Field(default="5511999999999", min_length=6, max_length=32)
+    niche: TemplateNiche = "MARCENARIA"
+    full_name: str = Field(min_length=2, max_length=160)
+    email: str = Field(min_length=3, max_length=160)
+    password: str = Field(min_length=6, max_length=128)
+
+
 class AuthTokenResponse(BaseModel):
     access_token: str
     token_type: Literal["bearer"] = "bearer"

@@ -747,3 +747,70 @@ def test_legacy_v01_sqlite_schema_auto_recreation(tmp_path: Path) -> None:
         assert res["templates_count"] == 3
         assert res["quotes_count"] == 3
     eng.dispose()
+
+
+def test_register_workspace_creates_isolated_tenant_and_catalog(multi_client) -> None:
+    http, _ = multi_client
+
+    reg = http.post(
+        "/api/auth/register",
+        json={
+            "company_name": "Indústria Nova Era Ltda",
+            "cnpj": "41.888.999/0001-12",
+            "phone_whatsapp": "5511977776666",
+            "niche": "VIDRACARIA",
+            "full_name": "Mariana Costa",
+            "email": "mariana@novaera.com.br",
+            "password": "senhaForte123",
+        },
+    )
+    assert reg.status_code == 201
+    body = reg.json()
+    assert body["user"]["role"] == "ADMIN"
+    assert body["user"]["email"] == "mariana@novaera.com.br"
+    assert body["tenant"]["slug"] == "industria-nova-era-ltda"
+    assert body["access_token"]
+
+    headers = {"Authorization": f"Bearer {body['access_token']}"}
+    cfg = http.get("/api/config", headers=headers)
+    assert cfg.status_code == 200
+    assert cfg.json()["company_name"] == "Indústria Nova Era Ltda"
+
+    templates = http.get("/api/templates", headers=headers)
+    assert templates.status_code == 200
+    assert len(templates.json()) == 1
+    assert templates.json()[0]["niche"] == "VIDRACARIA"
+
+    # E-mail duplicado retorna 409
+    dup = http.post(
+        "/api/auth/register",
+        json={
+            "company_name": "Outra Empresa",
+            "niche": "MARCENARIA",
+            "full_name": "Outro",
+            "email": "mariana@novaera.com.br",
+            "password": "senhaForte123",
+        },
+    )
+    assert dup.status_code == 409
+
+
+def test_demo_routes_blocked_in_production(
+    multi_client,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    http, _ = multi_client
+    headers = _auth_headers(http, role="ADMIN", tenant_slug="atelier-metais")
+
+    from app.config import settings as app_settings
+
+    monkeypatch.setattr(app_settings, "ENV", "production")
+
+    demo_resp = http.post(
+        "/api/auth/demo-login",
+        json={"role": "ADMIN", "tenant_slug": "atelier-metais"},
+    )
+    assert demo_resp.status_code == 403
+
+    seed_resp = http.post("/api/demo/seed", headers=headers)
+    assert seed_resp.status_code == 403

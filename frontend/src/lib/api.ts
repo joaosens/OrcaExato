@@ -44,6 +44,17 @@ export interface AuthSession {
   tenant: AuthTenant;
 }
 
+export interface RegisterWorkspacePayload {
+  company_name: string;
+  workspace_slug?: string;
+  cnpj?: string;
+  phone_whatsapp?: string;
+  niche: TemplateNiche;
+  full_name: string;
+  email: string;
+  password: string;
+}
+
 export function getStoredSession(): AuthSession | null {
   if (typeof window === "undefined") return null;
   try {
@@ -611,31 +622,24 @@ export const api = {
       },
       { skipAuth: true }
     ),
-  demoLogin: (role: UserRole = "ADMIN", tenant_slug = "atelier-metais") =>
+  registerWorkspace: (payload: RegisterWorkspacePayload) =>
     request<AuthSession>(
-      "/api/auth/demo-login",
+      "/api/auth/register",
       {
         method: "POST",
-        body: JSON.stringify({ role, tenant_slug }),
+        body: JSON.stringify(payload),
       },
       { skipAuth: true }
     ),
   getMe: () => request<{ user: AuthUser; tenant: AuthTenant }>("/api/auth/me"),
 
-  // Config & Seed
+  // Config
   getConfig: () => request<CompanyConfig>("/api/config"),
   updateConfig: (data: CompanyConfigUpdate) =>
     request<CompanyConfig>("/api/config", {
       method: "PUT",
       body: JSON.stringify(data),
     }),
-  seedDemo: () =>
-    request<{
-      seeded: boolean;
-      materials_count: number;
-      templates_count: number;
-      quotes_count: number;
-    }>("/api/demo/seed", { method: "POST" }),
 
   // Materials
   listMaterials: () => request<Material[]>("/api/materials"),

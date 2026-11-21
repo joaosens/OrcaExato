@@ -584,6 +584,151 @@ def _seed_marcenaria_prime(session: Session, tenant: Tenant) -> bool:
     return changed
 
 
+def provision_starter_catalog_for_tenant(
+    session: Session,
+    *,
+    tenant: Tenant,
+    cnpj: str,
+    phone_whatsapp: str,
+    niche: str,
+) -> None:
+    """Inicializa CompanyConfig e catálogo inicial determinístico para novos workspaces."""
+    assert tenant.id is not None
+    tid = tenant.id
+
+    merchant_name = (tenant.name or "ORCAEXATO WORKSPACE")[:60].upper()
+    company = CompanyConfig(
+        tenant_id=tid,
+        company_name=tenant.name,
+        cnpj=cnpj,
+        phone_whatsapp=phone_whatsapp,
+        tax_bps=600,
+        commission_bps=500,
+        target_margin_bps=2500,
+        min_margin_bps=1500,
+        quote_validity_days=7,
+        pix_key=cnpj if cnpj != "00.000.000/0001-00" else "",
+        pix_merchant_name=merchant_name,
+        pix_merchant_city=settings.DEFAULT_PIX_MERCHANT_CITY,
+        down_payment_bps=5000,
+    )
+    session.add(company)
+
+    starter_materials = [
+        ("VID-TEMP-08", "Vidro Temperado Incolor 8mm", "VIDRO", "M2", 24000),
+        ("PER-ALUM-BOX", "Perfil Alumínio U/Trilho Box", "PERFIL", "ML", 4200),
+        ("MDF-BR-18", "Chapa MDF Branco Tx 18mm", "CHAPA", "M2", 13800),
+        ("FITA-BORDA-22", "Fita de Borda PVC 22mm", "PERFIL", "ML", 450),
+        ("DOB-AMORT-35", "Dobradiça Caneco 35mm c/ Amortecedor", "FERRAGEM", "UN", 1850),
+        ("MET-50X30-18", "Tubo Metalon Galvanizado 50x30mm #18", "PERFIL", "ML", 3400),
+        ("CHAPA-LAM-20", "Chapa Aço Lambril Galvanizada #20", "CHAPA", "M2", 16500),
+        ("MO-FAB-INST", "Mão de Obra Fabricação e Instalação", "MAO_DE_OBRA", "HOUR", 8500),
+    ]
+    materials_by_code: dict[str, Material] = {}
+    for code, name, category, unit_type, unit_cost_cents in starter_materials:
+        sheet_dims = SHEET_DIMENSIONS_BY_CODE.get(code)
+        mat = Material(
+            tenant_id=tid,
+            code=code,
+            name=name,
+            category=category,
+            unit_type=unit_type,
+            unit_cost_cents=unit_cost_cents,
+            sheet_width_mm=sheet_dims[0] if sheet_dims else None,
+            sheet_height_mm=sheet_dims[1] if sheet_dims else None,
+            active=True,
+            updated_at=utc_now(),
+        )
+        session.add(mat)
+        session.flush()
+        materials_by_code[code] = mat
+
+    if niche == "VIDRACARIA":
+        tpl_spec = (
+            "Box Vidro Temperado 8mm",
+            "VIDRACARIA",
+            "Box frontal de correr em vidro temperado 8mm com perfis de alumínio e instalação.",
+            False,
+            700,
+            3200,
+            1500,
+            2400,
+            [
+                ("VID-TEMP-08", "(largura_mm * altura_mm) / 1000000", 800, False),
+                ("PER-ALUM-BOX", "((largura_mm * 2) + (altura_mm * 2)) / 1000", 1000, False),
+                ("MO-FAB-INST", "max(2, round(((largura_mm * altura_mm) / 1000000) * 1.1, 1))", 0, False),
+            ],
+        )
+    elif niche == "SERRALHERIA":
+        tpl_spec = (
+            "Portão Basculante Metalon",
+            "SERRALHERIA",
+            "Portão basculante em tubo metalon 50x30 #18 com chapa lambril galvanizada.",
+            False,
+            1200,
+            6000,
+            1800,
+            3500,
+            [
+                ("MET-50X30-18", "((largura_mm * 4) + (altura_mm * 4)) / 1000", 1000, False),
+                ("CHAPA-LAM-20", "(largura_mm * altura_mm) / 1000000", 1200, False),
+                ("MO-FAB-INST", "max(6, round(((largura_mm * altura_mm) / 1000000) * 1.4, 1))", 0, False),
+            ],
+        )
+    else:
+        tpl_spec = (
+            "Armário Planejado MDF 18mm 2 Portas",
+            niche if niche in ("MARCENARIA", "GERAL") else "MARCENARIA",
+            "Módulo sob medida em MDF 18mm com fita de borda, dobradiças amortecidas e fabricação.",
+            True,
+            500,
+            2400,
+            600,
+            2700,
+            [
+                (
+                    "MDF-BR-18",
+                    "((largura_mm * altura_mm) + (2 * altura_mm * profundidade_mm) + (3 * largura_mm * profundidade_mm)) / 1000000",
+                    1500,
+                    False,
+                ),
+                ("FITA-BORDA-22", "((largura_mm * 6) + (altura_mm * 6)) / 1000", 1200, False),
+                ("DOB-AMORT-35", "ceil(altura_mm / 550) * 2", 0, True),
+                ("MO-FAB-INST", "max(4, round(((largura_mm * altura_mm) / 1000000) * 2.5, 1))", 0, False),
+            ],
+        )
+
+    tpl = ProductTemplate(
+        tenant_id=tid,
+        name=tpl_spec[0],
+        niche=tpl_spec[1],
+        description=tpl_spec[2],
+        allow_depth=tpl_spec[3],
+        min_width_mm=tpl_spec[4],
+        max_width_mm=tpl_spec[5],
+        min_height_mm=tpl_spec[6],
+        max_height_mm=tpl_spec[7],
+    )
+    session.add(tpl)
+    session.flush()
+    assert tpl.id is not None
+
+    for mat_code, formula, waste_bps, round_up in tpl_spec[8]:
+        mat = materials_by_code[mat_code]
+        assert mat.id is not None
+        session.add(
+            BomRule(
+                template_id=tpl.id,
+                material_id=mat.id,
+                quantity_formula=formula,
+                waste_bps=waste_bps,
+                round_up_unit=round_up,
+            )
+        )
+
+    session.flush()
+
+
 def seed_database(
     session: Session,
     *,

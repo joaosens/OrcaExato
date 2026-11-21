@@ -103,6 +103,11 @@ def run_demo_seed(
     current_user: User = Depends(require_roles("ADMIN")),
     session: Session = Depends(get_session),
 ) -> SeedResponse:
-    """Popula dados realistas de demonstração de forma idempotente."""
+    """Popula dados realistas de demonstração de forma idempotente (bloqueado em produção)."""
+    if settings.is_production:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Seed de demonstração desabilitado em produção.",
+        )
     result = seed_database(session, tenant_id=current_user.tenant_id)
     return SeedResponse(**result)

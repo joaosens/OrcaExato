@@ -13,6 +13,7 @@ import {
   DashboardLayout,
   type DashboardNavItem,
 } from "@/components/DashboardLayout";
+import { LandingCpqShowcase } from "@/components/LandingCpqShowcase";
 import {
   AUTH_EVENT_NAME,
   AuthSession,
@@ -68,7 +69,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const isBypassShell =
-    pathname?.startsWith("/p/") || pathname?.startsWith("/login");
+    pathname?.startsWith("/p/") ||
+    pathname?.startsWith("/login") ||
+    pathname?.startsWith("/landing");
+  const isRootRoute = pathname === "/";
 
   const [session, setSession] = useState<AuthSession | null>(null);
   const [hydrated, setHydrated] = useState(false);
@@ -90,7 +94,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated || isBypassShell) return;
     if (!session) {
-      router.replace("/login");
+      if (!isRootRoute) {
+        router.replace("/login");
+      }
       return;
     }
 
@@ -105,10 +111,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     ) {
       router.replace("/");
     }
-  }, [hydrated, isBypassShell, pathname, router, session]);
+  }, [hydrated, isBypassShell, isRootRoute, pathname, router, session]);
 
   if (isBypassShell) {
     return <div className="min-h-screen">{children}</div>;
+  }
+
+  if (isRootRoute && (!hydrated || !session)) {
+    return <LandingCpqShowcase />;
   }
 
   if (!hydrated || !session) {
