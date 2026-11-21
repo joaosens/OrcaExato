@@ -12,6 +12,9 @@ Você é um Staff Software Engineer autônomo responsável por construir o MVP c
 4. **Zero Dependências Nativas Frágeis para PDF:** Utilize exclusivamente `fpdf2` (pure Python) para geração de PDFs no backend, garantindo build imediato em Linux, macOS ou Windows sem depender de bibliotecas C externas (como Cairo/Pango/GTK).
 5. **Execução Offline-Ready (Zero Bloqueio de Credenciais):** Configure o banco padrão para rodar imediatamente via **SQLite local** (`sqlite:///./orcaexato.db`) na ausência de `DATABASE_URL`, mantendo compatibilidade total com PostgreSQL/Supabase via SQLModel.
 6. **Zero Placeholders:** É proibido deixar `TODO`, `FIXME`, `pass`, funções vazias ou rotas mockadas. Rode os testes e o build ao final de cada fase antes de avançar.
+7. **Identidade Visual & Design System Híbrido Sens Labs (Proibido Template Genérico):** É estritamente proibido desfazer, sobrescrever ou substituir o Design System da **Sens Labs** por estética genérica de template Tailwind/MUI (`rounded-xl`, `rounded-2xl`, `rounded-full` ou paleta `indigo`/`blue` padrão). Qualquer manutenção ou refatoração de frontend DEVE preservar os tokens de `tailwind.config.js` / `tailwind.config.ts` e `globals.css`, o monograma hexagonal oficial `SL` e a estratégia híbrida:
+   * **Portão de Entrada (`AuthLayout.tsx`, `/login` e cabeçalho dark do portal público `/p/[token]`):** 100% Dark Mode Sens Labs (`obsidian #121214`, `graphite #18181b`, `elevated #1e1e22`, `steel #71717a`, `titanium #a1a1aa`, `silver #e4e4e7`, `ice #fafafa`, fundo `bg-blueprint-grid`, hairline metálico superior e corner brackets técnicos).
+   * **Chão de Fábrica (`DashboardLayout.tsx`, Painéis Internos e Oficina `/workshop`):** Light Mode B2B de alta legibilidade (`bg-slate-50`, superfícies frias `bg-zinc-100`, cards `bg-white border-slate-200`, ações primárias em `bg-obsidian text-ice hover:bg-graphite`), geometria seca e afiada (`rounded-md` e `rounded-sm`), tipografia técnica (`font-display` *Space Grotesk* em títulos, `font-sans` *Inter* em tabelas/corpo, `font-mono tabular-nums` *JetBrains Mono* em dimensões `mm`, fórmulas AST, margem `bps` e valores em centavos/BRL) e badges de status/margem corporativos dessaturados (`emerald-50/75 border-emerald-300/80 text-emerald-800`, `amber-50/75 border-amber-300/80 text-amber-800`, `rose-50/75 border-rose-300/80 text-rose-800`).
 
 ---
 
@@ -76,9 +79,13 @@ orca-exato/
     ├── package.json
     ├── tsconfig.json
     ├── next.config.mjs
+    ├── tailwind.config.js
+    ├── tailwind.config.ts
     └── src/
         ├── app/
+        │   ├── globals.css
         │   ├── layout.tsx
+        │   ├── login/page.tsx          # Portão de Entrada (AuthLayout Dark Mode Sens Labs)
         │   ├── page.tsx                # Dashboard Comercial: Pipeline R$, Taxa de Aprovação, Margem Média e Atalhos
         │   ├── quotes/new/page.tsx     # Simulador CPQ interativo em tempo real + Semáforo de Margem
         │   ├── quotes/[id]/page.tsx    # Detalhe do Orçamento: PDF Cliente, BOM Oficina e Link WhatsApp
@@ -86,6 +93,8 @@ orca-exato/
         │   ├── settings/page.tsx       # Regras Financeiras Globais (Impostos, Comissão, Margem Mínima Travada)
         │   └── p/[token]/page.tsx      # Portal Público do Cliente (Mobile-First) com Aprovação em 1 Clique
         ├── components/
+        │   ├── AuthLayout.tsx          # Shell Dark Mode Sens Labs para Login/Portão de Entrada
+        │   ├── DashboardLayout.tsx     # Shell Light Mode "Chão de Fábrica" com monograma SL, cantos secos e superfícies zinc/slate
         │   ├── ParametricConfigurator.tsx
         │   ├── MarginGuardBadge.tsx
         │   ├── FormulaBuilderCard.tsx
@@ -193,7 +202,7 @@ Gerar dois documentos PDF distintos em memória (`bytes`) com layout corporativo
 
 ## 6. Experiência de Usuário (Frontend Next.js)
 
-Interface B2B rápida, industrial-moderna, pensada para balcão de vendas e uso rápido: fundo `bg-slate-50`, acentos em azul escuro/índigo para ações primárias, verde esmeralda para margem saudável, âmbar para margem próxima do piso e vermelho para desconto bloqueado. Obrigatório usar `tabular-nums` em todas as medidas e valores em Reais.
+Design System Híbrido **Sens Labs** (estritamente preservado nas refatorações): **Portão de Entrada (`AuthLayout.tsx`, `/login` e cabeçalho dark de `/p/[token]`)** em Dark Mode metálico (`obsidian`/`graphite`, `blueprint-grid`, hairline e corner brackets) e **Chão de Fábrica (`DashboardLayout.tsx` + painéis comerciais/oficina)** em Light Mode industrial de precisão (`bg-slate-50`, superfícies `bg-zinc-100`, cards `bg-white border-slate-200`, ações primárias em `bg-obsidian text-ice`, geometria seca `rounded-md`/`rounded-sm` sem `rounded-xl`/`rounded-2xl`/`rounded-full`, verde esmeralda/âmbar/vermelho dessaturados para margem saudável/piso/bloqueio e tipografia `Space Grotesk` + `Inter` + `JetBrains Mono tabular-nums` em todas as medidas e valores em Reais).
 
 1. **Dashboard Comercial (`/`):**
    * 4 KPIs no topo: **Pipeline em Aberto (R\$)**, **Total Aprovado (R\$)**, **Taxa de Conversão (%)** e **Margem Líquida Média (%)**.
@@ -262,3 +271,4 @@ O trabalho só estará concluído quando TODOS os itens abaixo forem verdadeiros
 4. O endpoint público `/api/public/quotes/{token}` e o PDF Comercial do Cliente não vazam nenhum centavo de custo interno ou margem da empresa.
 5. Um desconto acima do teto permitido é bloqueado tanto visualmente no simulador quanto com erro HTTP 422 no backend.
 6. Os dois PDFs (Proposta Comercial e Ordem de Produção/BOM) baixam e abrem perfeitamente com caracteres em português legíveis.
+7. O frontend preserva integralmente o **Design System Híbrido Sens Labs** (`AuthLayout.tsx` Dark Mode + `DashboardLayout.tsx` Light Mode, `tailwind.config.js` com tokens Sens Labs, geometria seca `rounded-md`/`rounded-sm`, tipografia `Space Grotesk` + `Inter` + `JetBrains Mono` e badges dessaturados, com zero `rounded-xl`, `rounded-2xl`, `rounded-full` ou regressão para estética Tailwind genérica).
