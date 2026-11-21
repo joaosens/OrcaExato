@@ -1,11 +1,49 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --sl-bg-obsidian: #121214;
+  --sl-bg-graphite: #18181b;
+  --sl-bg-elevated: #1e1e22;
+  --sl-text-ice: #fafafa;
+  --sl-text-silver: #e4e4e7;
+  --sl-accent-titanium: #a1a1aa;
+  --sl-accent-steel: #71717a;
+  --sl-border-subtle: rgba(161, 161, 170, 0.16);
+  --sl-border-strong: rgba(228, 228, 231, 0.28);
+  --sl-factory-canvas: #f8fafc;
+  --sl-factory-panel: #f4f4f5;
+}
+
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-slate-50 text-slate-900 font-sans antialiased selection:bg-zinc-800 selection:text-ice;
   }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp,
+  .font-mono {
+    font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.sl-hex-clip {
+  clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
 }
 
 .tabular-nums {
