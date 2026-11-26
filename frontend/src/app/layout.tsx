@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import logoFavicon from "@/assets/Logo.webp";
 import { AppShell } from "@/components/AppShell";
 import "./globals.css";
 
@@ -69,6 +70,11 @@ export const metadata: Metadata = {
     description:
       "Motor determinístico Configure Price Quote: fórmulas AST seguras, Margin Guard contra descontos abusivos, PDF comercial, Ordem de Produção e Pix EMVCo.",
     images: ["/og-image.svg"],
+  },
+  icons: {
+    icon: logoFavicon.src,
+    shortcut: logoFavicon.src,
+    apple: logoFavicon.src,
   },
 };
 

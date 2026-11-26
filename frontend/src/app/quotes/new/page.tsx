@@ -211,9 +211,23 @@ export default function NewQuoteSimulatorPage() {
         {/* Coluna Esquerda: Cliente + Itens */}
         <div className="space-y-6 lg:col-span-7">
           <div className="rounded-md border border-slate-200 bg-white p-5">
-            <h2 className="mb-3 font-display text-base font-bold text-obsidian">
-              Dados do Cliente
-            </h2>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-base font-bold text-obsidian">
+                Dados do Cliente
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setCustomerName("Marcenaria & Arquitetura Horizonte Ltda");
+                  setCustomerPhone("(11) 98765-4321");
+                  setCustomerDocument("12.345.678/0001-90");
+                }}
+                className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-zinc-100 px-2.5 py-1 text-[11px] font-semibold text-obsidian transition hover:bg-zinc-200/70"
+              >
+                <Sparkles className="h-3 w-3" />
+                Preencher Cliente de Exemplo
+              </button>
+            </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-semibold text-slate-700">
@@ -417,7 +431,7 @@ export default function NewQuoteSimulatorPage() {
                         formatCentsToInputValue(Number(e.target.value) || 0)
                       )
                     }
-                    className="mt-2.5 w-full accent-indigo-600"
+                    className="mt-2.5 w-full accent-obsidian"
                   />
 
                   {!simulation.is_margin_allowed && (

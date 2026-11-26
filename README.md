@@ -1,82 +1,95 @@
-# OrcaExato — Motor Determinístico CPQ & Precificação com Margem Travada
+# OrcaExato CPQ — Precificação Paramétrica, Margem Travada & Produção 2D
 
-MVP completo de orçamentação paramétrica para **marcenarias, vidraçarias, marmorarias e serralherias**: explode automaticamente a Lista de Materiais (BOM) a partir de medidas em milímetros usando fórmulas AST seguras, aplica fator de perda por corte/retalho, calcula o preço de venda via divisor real de margem, bloqueia descontos abaixo do piso definido pela diretoria e gera em 1 clique a **Proposta Comercial (PDF)**, a **Ordem de Produção da Oficina (PDF)** e o **Link Público de Aprovação Digital**.
-
----
-
-## Como Subir em 2 Comandos
-
-### Opção 1: Execução Local (SQLite Zero-Config)
-
-> Pré-requisitos: Python 3.11+ e Node.js 20+
-
-```bash
-# Terminal 1 — Backend FastAPI (:8000) com auto-seed no startup
-cd backend && py -3.12 -m venv .venv && .venv\Scripts\pip install -e . && .venv\Scripts\uvicorn app.main:app --reload --port 8000
-
-# Terminal 2 — Frontend Next.js (:3000)
-cd frontend && npm install && npm run dev
-```
-
-*(Em Linux/macOS substitua `.venv\Scripts\` por `.venv/bin/` e `py -3.12` por `python3`.)*
-
-### Opção 2: Docker Compose
-
-```bash
-docker compose up --build
-```
-
-Acesse:
-- **Aplicação Web (Dashboard, Simulador CPQ, Catálogo, Configurações):** `http://localhost:3000`
-- **API Docs (Swagger/OpenAPI):** `http://localhost:8000/docs`
+> **Sens Labs // CPQ-03** — Motor Determinístico *Configure, Price & Quote* em centavos e milímetros inteiros com Trava de Margem (*Margin Guard*), Plano de Corte 2D Guilhotinado e Aprovação Digital via Pix.
 
 ---
 
-## Arquitetura & Garantias de Engenharia
+## 🎯 Resumo do Escopo
 
-- **Zero Ponto Flutuante (`float`) para Dinheiro:** Todos os valores monetários são armazenados e trafegados em **centavos inteiros** (`int` / `BIGINT`), medidas em **milímetros inteiros** (`mm`), e percentuais em **basis points inteiros** ($1\% = 100\text{ bps}$).
-- **Motor AST Seguro (Sem `eval()`):** [ast_evaluator.py](backend/app/modules/formula_engine/ast_evaluator.py) usa `ast.parse(..., mode="eval")` com whitelist estrita (`+`, `-`, `*`, `/`, `ceil`, `floor`, `min`, `max`, `round` e variáveis `largura_mm`, `altura_mm`, `profundidade_mm`, `quantidade`), bloqueando atributos, imports, lambdas, exponenciação e divisão por zero.
-- **Snapshot Congelado de BOM:** Ao salvar um orçamento, as quantidades líquidas/brutas e custos unitários vigentes são congelados em `QuoteItemCost`. Reajustes futuros no catálogo de insumos nunca alteram propostas passadas.
-- **Isolamento Público:** O portal `/p/[token]` e o PDF da Proposta Comercial não expõem nenhum custo interno, margem ou lista de insumos.
+O **OrcaExato** substitui planilhas de Excel quebradas por um motor paramétrico determinístico que calcula automaticamente o consumo de chapas, vidros, perfis, ferragens e mão de obra a partir de medidas em milímetros (`mm`) com fator de perda por retalho. O sistema bloqueia descontos abaixo da margem líquida mínima definida pela diretoria e gera em 1 clique a **Proposta Comercial (PDF)**, a **Ordem de Produção com Plano de Corte 2D** e o **Link Público de Aprovação com Pix de Sinal**.
 
 ---
 
-## Fórmulas Matemáticas Implementadas
+## 👤 Perfil do Usuário
 
-### 1. Consumo de Insumo com Fator de Perda (`waste_bps`)
-
-Para cada regra na BOM, o motor avalia $Q_{\text{líquida}}$ na unidade do insumo (`M2`, `ML`, `UN`, `HOUR`):
-
-$$Q_{\text{bruta}} = Q_{\text{líquida}} \times \left(1 + \frac{\text{waste\_bps}}{10000}\right)$$
-
-Quando `unit_type == "UN"` e `round_up_unit == True`, aplica-se $Q_{\text{bruta}} = \lceil Q_{\text{bruta}} \rceil$. O custo do insumo em centavos é:
-
-$$C_{\text{insumo}} = \text{round\_half\_up}\left(Q_{\text{bruta}} \times \text{unit\_cost\_cents}\right)$$
-
-### 2. Precificação por Divisor Real de Margem (Markup por Dentro)
-
-Dado o custo direto unitário $C_{\text{direto}} = \sum C_{\text{insumo}}$, imposto ($\tau$), comissão ($\gamma$) e margem líquida alvo ($\mu$) em *basis points* ($\tau + \gamma + \mu < 9500$):
-
-$$P_{\text{sugerido}} = \left\lceil \frac{C_{\text{direto}} \times 10000}{10000 - (\tau + \gamma + \mu)} \right\rceil$$
-
-### 3. Trava de Margem Efetiva (*Margin Guard*)
-
-Com desconto $D$ gerando $P_{\text{final}} = P_{\text{sugerido}} - D$:
-
-$$\mu_{\text{real}} = \left\lfloor \frac{P_{\text{final}} - C_{\text{direto}}}{P_{\text{final}}} \times 10000 \right\rfloor - \tau - \gamma$$
-
-Se $\mu_{\text{real}} < \text{min\_margin\_bps}$, o backend bloqueia a criação com `HTTP 422` informando exatamente o `max_discount_cents` permitido:
-
-$$D_{\max} = \max\left(0,\; \text{Subtotal} - \left\lceil \frac{C_{\text{direto, total}} \times 10000}{10000 - (\tau + \gamma + \text{min\_margin\_bps})} \right\rceil\right)$$
+* **Para quem é:** Donos, diretores comerciais e orçamentistas de **marcenarias, vidraçarias, marmorarias, serralherias e indústrias de produtos sob medida**.
+* **Qual dor resolve:**
+  * **Prejuízo oculto em orçamentos manuais:** Esquecer o percentual de perda de corte/retalho, confundir *markup* multiplicador com margem real sobre a venda ou deixar o vendedor conceder desconto livre que corrói o lucro líquido.
+  * **Lentidão na resposta ao cliente:** Demorar de 30 a 60 minutos montando planilhas e formatando propostas enquanto o cliente fecha com o concorrente mais rápido.
+  * **Vazamento de custos internos:** Enviar para o cliente ou para o chão de fábrica planilhas contendo custo de chapa, impostos e margem de lucro.
+  * **Reajustes retroativos:** Quando o preço do MDF ou vidro sobe no mês seguinte, planilhas antigas acabam alterando orçamentos já enviados (o OrcaExato congela o *snapshot* de custos por revisão `v1..vN`).
 
 ---
 
-## Testes & Qualidade
+## 🚀 Passo a Passo de Uso
 
-```bash
-# Backend: testes unitários AST, matemática de margem e fluxo E2E (inclui PDFs e segurança pública)
-cd backend && .venv\Scripts\pytest -v
+### 1. Simulador Público e Acesso Rápido em 1 Clique (`/landing` e `/login`)
+* Na página inicial pública (`/` ou `/landing`), experimente a **Calculadora CPQ Dinâmica** e o **Teste de Trava de Margem (*Margin Guard*)** com preview ao vivo da Proposta Comercial em PDF.
+* Em `/login`, utilize os **botões de teste em 1 clique** (*Diretoria ADMIN*, *Testar Paywall FREE*, *Comercial VENDEDOR* ou *Produção OFICINA*) ou crie um novo workspace isolado na aba **Novo Workspace (Registrar)** informando seu segmento (*Marcenaria*, *Vidraçaria*, *Serralheria* ou *Geral*).
 
-# Frontend: checagem estrita TypeScript e build de produção
-cd frontend && npm run typecheck && npm run build
-```
+### 2. Regras Financeiras, Impostos & Pix de Sinal (`/settings`)
+* Configure **Imposto sobre Nota (%)**, **Comissão de Venda (%)**, **Margem Líquida Alvo (%)** e a **Margem Mínima Travada (%)** — o OrcaExato utiliza o **divisor real de margem (*markup* por dentro)** para garantir o lucro líquido após impostos e comissões.
+* Defina a **Chave Pix** da empresa e o **% de Sinal de Aprovação** (ex: `50%`) para que o portal público do cliente já exiba o QR Code Pix EMVCo pronto para pagamento.
+
+### 3. Catálogo de Insumos & Fórmulas Paramétricas AST (`/catalog`)
+* Cadastre insumos (`M2`, `ML`, `UN`, `HOUR`) com custo unitário em Reais e dimensões padrão da chapa para o Plano de Corte 2D (ex: `2750 × 1850 mm`).
+* Monte ou personalize **Templates Paramétricos** utilizando fórmulas matemáticas seguras validadas via AST (ex: `(largura_mm * altura_mm) / 1000000` com `15%` de perda/retalho), testando o consumo líquido e bruto ao vivo antes de salvar.
+
+### 4. Simulador de Orçamento CPQ & Trava de Margem (`/quotes/new`)
+* Preencha os dados do cliente (ou clique em **"Preencher Cliente de Exemplo"**), escolha o template do ambiente e informe `Largura (mm)`, `Altura (mm)`, `Profundidade (mm)` e `Quantidade`.
+* Acompanhe no painel lateral em tempo real o **Custo Direto**, **Lucro Líquido Estimado**, **Teto Máximo de Desconto (R$)** e o **Semáforo da Trava de Margem**. Caso o desconto ultrapasse o piso da diretoria, o sistema bloqueia o salvamento (`HTTP 422`).
+* Clique em **"Gerar Proposta & Link"**.
+
+### 5. Aprovação Digital do Cliente, Revisões e Chão de Fábrica (`/quotes/[id]`, `/p/[token]` e `/workshop`)
+* Envie o **Link Público (`/p/[token]`)** pelo botão **Enviar no WhatsApp**: o cliente visualiza medidas, valor final e **QR Code Pix de Sinal** (com zero exposição de custos ou margens internas) e aprova digitalmente com Nome + CPF/CNPJ.
+* Caso o cliente solicite alteração de medidas antes da aprovação, gere uma **Nova Revisão (`v2`, `v3`...)** preservando o histórico imutável de cada versão.
+* Após aprovação, o perfil **OFICINA** acessa `/workshop` com a lista de separação bruta de materiais e o **Plano de Corte 2D Guilhotinado (SVG)** ajustando espessura de serra (*kerf* em `mm`) e rotação automática de chapas — sem visualizar preços comerciais.
+
+---
+
+## 💳 Fluxo de Pagamento
+
+O **OrcaExato** utiliza o modelo **Free-to-Quote / Pay-to-Export** para que marcenarias e indústrias validem a engenharia e a trava de margem antes de assinar:
+
+* **Trial Gratuito (Workspaces recém-criados em `FREE`):**
+  * Acesso completo ao cadastro de insumos, fórmulas AST, simulador CPQ em tempo real, geração de propostas, revisões `v1..vN`, portal público `/p/[token]` e visualização do Plano de Corte 2D.
+* **Plano OrcaExato PRO Industrial — `R$ 297,00 / mês`:**
+  * Desbloqueia a exportação oficial dos arquivos em PDF (**Proposta Comercial em PDF para o Cliente** e **Ordem de Produção / Lista de Corte BOM em PDF**).
+  * Ao clicar para baixar qualquer PDF estando no plano `FREE` (ou ao clicar em **"Assinar PRO • R$ 297,00/mês"** no cabeçalho), o backend bloqueia a exportação com `HTTP 402` e aciona o **Checkout Mercado Pago** (`POST /api/billing/checkout`):
+    1. **Pix Transparente (Mercado Pago / EMVCo):** Gera QR Code SVG + código **Pix Copia e Cola** com liberação instantânea via webhook (`POST /api/billing/webhooks/mercadopago` ou `/api/billing/webhooks/pix`).
+    2. **Mercado Pago Checkout Pro (Cartão / Boleto):** Redireciona para o link exclusivo do **Checkout Pro Mercado Pago** (`pref_id` do workspace) permitindo pagamento no cartão corporativo em até 12x com desbloqueio automático após confirmação.
+
+---
+
+## 💡 Dicas de Otimização
+
+1. **Nunca zere o Fator de Perda (`waste_bps`) das chapas:** Configure entre `10%` e `15%` (`1000`–`1500 bps`) para MDF e vidros temperados, garantindo que retalhos de esquadro sejam absorvidos pelo orçamento e não pelo caixa da empresa.
+2. **Separe os papéis da equipe (RBAC):** Crie contas com papel `VENDEDOR` para a equipe comercial (que vê apenas preço final, teto máximo de desconto e link do cliente) e `OFICINA` para a produção (que vê apenas medidas, quantidade bruta e plano de corte 2D sem preços).
+3. **Ajuste o `kerf` da serra no Plano de Corte 2D:** Em `/workshop/[id]`, informe a espessura exata do disco da sua seccionadora (padrão `4 mm`) para obter o aproveitamento real das chapas antes de enviar o corte para a serra.
+4. **Use o Pix de Sinal no Portal Público:** Configurar `50%` de sinal em `/settings` transforma a aprovação do orçamento em confirmação financeira imediata direto no celular do cliente.
+
+---
+
+## Anexo Técnico — Comandos & Endpoints de Checkout
+
+### Como Subir em Desenvolvimento (SQLite Local)
+1. **Backend FastAPI (`http://localhost:8000`):**
+   ```powershell
+   cd backend
+   .\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000
+   ```
+2. **Frontend Next.js (`http://localhost:3000`):**
+   ```powershell
+   cd frontend
+   npm run dev
+   ```
+
+### Endpoints de Checkout & Assinatura
+* `POST /api/billing/checkout` — Gera preferência do **Mercado Pago Checkout Pro** (`checkout_url`, `mercadopago_preference_id`) e **Pix Transparente EMVCo** (`pix_brcode`, `pix_qr_svg`).
+* `GET /api/billing/status` — Consulta status da assinatura do tenant atual.
+* `POST /api/billing/webhooks/mercadopago` — Webhook HMAC-SHA256 para ativação automática do plano `PRO`.
+* `POST /api/billing/webhooks/pix` — Webhook HMAC-SHA256 de liquidação Pix.
+
+### Comandos de Validação (QA)
+* **Backend (`pytest`):** `backend\.venv\Scripts\pytest.exe backend\tests -v`
+* **Frontend (`TypeScript` & `Build`):** `cd frontend && npx tsc --noEmit && npm run build`

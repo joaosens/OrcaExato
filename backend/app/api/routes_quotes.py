@@ -11,6 +11,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlmodel import Session, select
 
+from app.api.routes_billing import ensure_pro_plan_for_tenant
 from app.db import get_session
 from app.models.entities import (
     BomRule,
@@ -1199,6 +1200,7 @@ def download_client_proposal_pdf(
     config, quote, bundled_items, _ = load_quote_bundle(
         session, quote_id, current_user.tenant_id
     )
+    ensure_pro_plan_for_tenant(session, current_user.tenant_id)
     client_items = [(item, tpl_name) for item, tpl_name, _ in bundled_items]
     pdf_bytes = generate_client_proposal_pdf(
         company=config,
@@ -1224,6 +1226,7 @@ def download_workshop_bom_pdf(
     config, quote, bundled_items, bom_summary = load_quote_bundle(
         session, quote_id, current_user.tenant_id
     )
+    ensure_pro_plan_for_tenant(session, current_user.tenant_id)
     pdf_bytes = generate_workshop_bom_pdf(
         company=config,
         quote=quote,

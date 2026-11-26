@@ -19,6 +19,7 @@ import {
   AuthSession,
   setStoredSession,
   TemplateNiche,
+  UserRole,
 } from "@/lib/api";
 
 type AuthTab = "login" | "register";
@@ -94,6 +95,27 @@ export default function LoginPage() {
         err instanceof ApiError
           ? err.message
           : "Falha ao autenticar. Verifique e-mail e senha."
+      );
+    } finally {
+      setLoadingKey(null);
+    }
+  };
+
+  const handleDemoLogin = async (
+    role: UserRole,
+    resetToFree: boolean,
+    key: string
+  ) => {
+    setErrorMsg(null);
+    setLoadingKey(key);
+    try {
+      const session = await api.demoLogin(role, "atelier-metais", resetToFree);
+      finishAuth(session);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof ApiError
+          ? err.message
+          : "Não foi possível iniciar a sessão de demonstração."
       );
     } finally {
       setLoadingKey(null);
@@ -390,6 +412,49 @@ export default function LoginPage() {
                   <li>• Painel interno Light Mode de alta legibilidade</li>
                   <li>• Trava matemática contra descontos abaixo do piso</li>
                 </ul>
+              </div>
+
+              <div className="rounded-sm border border-steel/30 bg-graphite p-4">
+                <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  TESTE EM 1 CLIQUE (SEM DIGITAR SENHA)
+                </span>
+                <p className="mt-1 text-xs text-silver/80">
+                  Simule a jornada completa nos 3 perfis ou teste o Checkout Mercado Pago:
+                </p>
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    disabled={loadingKey !== null}
+                    onClick={() => void handleDemoLogin("ADMIN", false, "demo-admin")}
+                    className="rounded-sm border border-emerald-500/40 bg-emerald-950/35 px-2.5 py-2 text-left font-mono text-[11px] font-semibold text-emerald-200 transition hover:bg-emerald-950/60 disabled:opacity-50"
+                  >
+                    Diretoria (ADMIN • PRO)
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loadingKey !== null}
+                    onClick={() => void handleDemoLogin("ADMIN", true, "demo-free")}
+                    className="rounded-sm border border-amber-500/40 bg-amber-950/35 px-2.5 py-2 text-left font-mono text-[11px] font-semibold text-amber-200 transition hover:bg-amber-950/60 disabled:opacity-50"
+                  >
+                    Testar Paywall (Plano FREE)
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loadingKey !== null}
+                    onClick={() => void handleDemoLogin("VENDEDOR", false, "demo-seller")}
+                    className="rounded-sm border border-steel/40 bg-obsidian px-2.5 py-2 text-left font-mono text-[11px] font-semibold text-silver transition hover:border-silver hover:text-ice disabled:opacity-50"
+                  >
+                    Comercial (VENDEDOR)
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loadingKey !== null}
+                    onClick={() => void handleDemoLogin("OFICINA", false, "demo-shop")}
+                    className="rounded-sm border border-steel/40 bg-obsidian px-2.5 py-2 text-left font-mono text-[11px] font-semibold text-silver transition hover:border-silver hover:text-ice disabled:opacity-50"
+                  >
+                    Produção (OFICINA 2D)
+                  </button>
+                </div>
               </div>
 
               <div className="rounded-sm border border-steel/30 bg-graphite p-4">

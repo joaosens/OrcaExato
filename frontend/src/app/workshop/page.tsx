@@ -4,10 +4,12 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ExternalLink, FileSpreadsheet, RefreshCw, Scissors, Wrench } from "lucide-react";
 import { QuoteStatusPill } from "@/components/QuoteStatusPill";
+import { usePaywallModal } from "@/components/PaywallModalContext";
 import { api, WorkshopOrderSummary } from "@/lib/api";
 import { formatDateTimeBR } from "@/lib/formatters";
 
 export default function WorkshopOrdersPage() {
+  const { downloadPdfWithPaywall } = usePaywallModal();
   const [orders, setOrders] = useState<WorkshopOrderSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -122,15 +124,26 @@ export default function WorkshopOrdersPage() {
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center justify-end gap-1.5">
-                        <a
-                          href={api.getBomPdfUrl(order.id)}
-                          target="_blank"
-                          rel="noreferrer"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void downloadPdfWithPaywall(
+                              order.id,
+                              "bom",
+                              order.quote_number
+                            ).catch((err) =>
+                              setError(
+                                err instanceof Error
+                                  ? err.message
+                                  : "Erro ao baixar PDF da oficina."
+                              )
+                            )
+                          }
                           className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                         >
                           <FileSpreadsheet className="h-3.5 w-3.5 text-slate-600" />
                           <span>PDF Oficina</span>
-                        </a>
+                        </button>
                         <Link
                           href={`/workshop/${order.id}`}
                           className="inline-flex items-center gap-1 rounded-md bg-obsidian px-2.5 py-1 text-xs font-semibold text-ice transition hover:bg-graphite"

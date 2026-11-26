@@ -15,6 +15,10 @@ import {
 } from "@/components/DashboardLayout";
 import { LandingCpqShowcase } from "@/components/LandingCpqShowcase";
 import {
+  PaywallModalProvider,
+  usePaywallModal,
+} from "@/components/PaywallModalContext";
+import {
   AUTH_EVENT_NAME,
   AuthSession,
   clearStoredSession,
@@ -65,9 +69,10 @@ const ROLE_BADGE_STYLE: Record<UserRole, string> = {
   OFICINA: "border-amber-300/80 bg-amber-50/80 text-amber-800",
 };
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+function AppShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { openPaywallModal } = usePaywallModal();
   const isBypassShell =
     pathname?.startsWith("/p/") ||
     pathname?.startsWith("/login") ||
@@ -152,11 +157,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       userEmail={session.user.email}
       roleLabel={session.user.role}
       roleBadgeClass={ROLE_BADGE_STYLE[session.user.role]}
+      planTier={session.tenant.plan_tier ?? "PRO"}
+      upgradePriceCents={session.tenant.upgrade_price_cents ?? 29700}
+      onOpenCheckout={() => void openPaywallModal()}
       navItems={allowedNav}
       activeHref={activeItem?.href ?? homeHref}
       onLogout={handleLogout}
     >
       {children}
     </DashboardLayout>
+  );
+}
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <PaywallModalProvider>
+      <AppShellInner>{children}</AppShellInner>
+    </PaywallModalProvider>
   );
 }

@@ -88,6 +88,7 @@ class Settings(BaseSettings):
     MERCADOPAGO_ACCESS_TOKEN: str | None = None
     MERCADOPAGO_PUBLIC_KEY: str | None = None
     MERCADOPAGO_WEBHOOK_SECRET: str | None = None
+    WEBHOOK_SECRET: str = "whsec_orcaexato_mercadopago_pix_hmac_2026"
 
     # E-mails automáticos transacionais (Brevo SMTP — opcionais enquanto não acionados)
     SMTP_HOST: str = "smtp-relay.brevo.com"
@@ -109,6 +110,9 @@ class Settings(BaseSettings):
     DEFAULT_SHEET_HEIGHT_MM: int = 1850
     DEFAULT_CUTTING_KERF_MM: int = 4
     DEFAULT_PIX_MERCHANT_CITY: str = "SAO PAULO"
+    PRO_PLAN_PRICE_CENTS: int = 29700
+    SAAS_PIX_KEY: str = "financeiro@orcaexato.com.br"
+    SAAS_PIX_MERCHANT_NAME: str = "SENS LABS ORCAEXATO"
 
     @model_validator(mode="after")
     def _validate_and_sync_settings(self) -> "Settings":
@@ -132,6 +136,8 @@ class Settings(BaseSettings):
             raise ValueError("Dimensões padrão da chapa devem ser maiores que zero.")
         if not (0 <= self.DEFAULT_CUTTING_KERF_MM <= 25):
             raise ValueError("DEFAULT_CUTTING_KERF_MM deve estar entre 0 e 25.")
+        if self.PRO_PLAN_PRICE_CENTS < 0:
+            raise ValueError("PRO_PLAN_PRICE_CENTS não pode ser negativo.")
         if not self.DEFAULT_PIX_MERCHANT_CITY.strip():
             self.DEFAULT_PIX_MERCHANT_CITY = "SAO PAULO"
         else:
@@ -147,6 +153,10 @@ class Settings(BaseSettings):
             val = getattr(self, opt_field)
             if isinstance(val, str) and not val.strip():
                 setattr(self, opt_field, None)
+
+        mp_wh = (self.MERCADOPAGO_WEBHOOK_SECRET or "").strip()
+        if mp_wh and self.WEBHOOK_SECRET == "whsec_orcaexato_mercadopago_pix_hmac_2026":
+            self.WEBHOOK_SECRET = mp_wh
 
         return self
 

@@ -814,3 +814,101 @@ def test_demo_routes_blocked_in_production(
 
     seed_resp = http.post("/api/demo/seed", headers=headers)
     assert seed_resp.status_code == 403
+
+
+def test_saas_billing_checkout_mercadopago_paywall_402_and_webhook(
+    multi_client,
+) -> None:
+    import hashlib
+    import hmac
+    import json
+    from app.config import settings as app_settings
+
+    http, _ = multi_client
+
+    # 1. Novo workspace criado via /api/auth/register inicia no plano FREE com 1 proposta starter
+    reg = http.post(
+        "/api/auth/register",
+        json={
+            "company_name": "Vidraçaria Alpha Ltda",
+            "niche": "VIDRACARIA",
+            "full_name": "Lucas Martins",
+            "email": "lucas@vidracariaalpha.com.br",
+            "password": "SenhaForte123",
+        },
+    )
+    assert reg.status_code == 201
+    reg_body = reg.json()
+    assert reg_body["tenant"]["plan_tier"] == "FREE"
+    assert reg_body["tenant"]["subscription_status"] == "TRIAL_FREE"
+    tenant_id = reg_body["tenant"]["id"]
+    headers = {"Authorization": f"Bearer {reg_body['access_token']}"}
+
+    quotes = http.get("/api/quotes", headers=headers).json()["quotes"]
+    assert len(quotes) >= 1
+    qid = quotes[0]["id"]
+
+    # 2. Tenant FREE é barrado com HTTP 402 ao tentar exportar PDF Comercial ou Ordem de Produção
+    blocked_prop = http.get(f"/api/quotes/{qid}/pdf/proposal", headers=headers)
+    blocked_bom = http.get(f"/api/quotes/{qid}/pdf/bom", headers=headers)
+    assert blocked_prop.status_code == 402
+    assert blocked_bom.status_code == 402
+    assert blocked_prop.json()["detail"]["code"] == "PAYWALL_FREE_TIER_LIMIT"
+    assert blocked_prop.json()["detail"]["checkout_url"].startswith(
+        "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id="
+    )
+
+    # 3. POST /api/billing/checkout retorna Checkout Pro Mercado Pago + Pix EMVCo + QR SVG
+    checkout_resp = http.post("/api/billing/checkout", headers=headers)
+    assert checkout_resp.status_code == 200
+    chk = checkout_resp.json()
+    assert chk["provider"] == "MERCADOPAGO"
+    assert chk["mercadopago_preference_id"].startswith("MP-OE-")
+    assert chk["checkout_url"].startswith(
+        "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id="
+    )
+    assert chk["upgrade_price_cents"] == app_settings.PRO_PLAN_PRICE_CENTS
+    assert verify_pix_brcode_crc(chk["pix_brcode"]) is True
+    assert chk["pix_qr_svg"].startswith("<svg ")
+
+    # 4. Webhook Mercado Pago com HMAC inválido retorna 401
+    bad_wh = http.post(
+        "/api/billing/webhooks/mercadopago",
+        content=b"{}",
+        headers={"X-Webhook-Signature": "assinatura-invalida"},
+    )
+    assert bad_wh.status_code == 401
+
+    # 5. Webhook Mercado Pago válido libera plano PRO e desbloqueia PDFs (HTTP 200)
+    mp_payload = json.dumps(
+        {
+            "id": "mp_evt_oe_001",
+            "status": "approved",
+            "external_reference": str(tenant_id),
+            "amount_cents": app_settings.PRO_PLAN_PRICE_CENTS,
+        }
+    ).encode("utf-8")
+    secret = (
+        (app_settings.MERCADOPAGO_WEBHOOK_SECRET or "").strip()
+        or app_settings.WEBHOOK_SECRET
+    ).encode("utf-8")
+    sig = hmac.new(secret, mp_payload, hashlib.sha256).hexdigest()
+
+    ok_wh = http.post(
+        "/api/billing/webhooks/mercadopago",
+        content=mp_payload,
+        headers={
+            "Content-Type": "application/json",
+            "X-Webhook-Signature": sig,
+        },
+    )
+    assert ok_wh.status_code == 200
+    assert ok_wh.json()["plan_tier"] == "PRO"
+    assert ok_wh.json()["provider"] == "MERCADOPAGO"
+
+    ok_prop = http.get(f"/api/quotes/{qid}/pdf/proposal", headers=headers)
+    ok_bom = http.get(f"/api/quotes/{qid}/pdf/bom", headers=headers)
+    assert ok_prop.status_code == 200
+    assert ok_bom.status_code == 200
+    assert ok_prop.content.startswith(b"%PDF-")
+    assert ok_bom.content.startswith(b"%PDF-")

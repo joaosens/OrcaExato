@@ -15,6 +15,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { QuoteStatusPill } from "@/components/QuoteStatusPill";
+import { usePaywallModal } from "@/components/PaywallModalContext";
 import { api, getStoredSession, QuoteListResponse, UserRole } from "@/lib/api";
 import {
   formatBpsToPercent,
@@ -23,6 +24,7 @@ import {
 } from "@/lib/formatters";
 
 export default function DashboardPage() {
+  const { downloadPdfWithPaywall } = usePaywallModal();
   const [data, setData] = useState<QuoteListResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -280,27 +282,49 @@ export default function DashboardPage() {
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center justify-end gap-1.5">
-                        <a
-                          href={api.getProposalPdfUrl(quote.id)}
-                          target="_blank"
-                          rel="noreferrer"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void downloadPdfWithPaywall(
+                              quote.id,
+                              "proposal",
+                              quote.quote_number
+                            ).catch((err) =>
+                              setError(
+                                err instanceof Error
+                                  ? err.message
+                                  : "Erro ao baixar PDF."
+                              )
+                            )
+                          }
                           title="Baixar PDF Cliente"
                           className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
                         >
                           <FileText className="h-3.5 w-3.5 text-obsidian" />
                           <span className="hidden xl:inline">PDF</span>
-                        </a>
+                        </button>
                         {isAdmin && (
-                          <a
-                            href={api.getBomPdfUrl(quote.id)}
-                            target="_blank"
-                            rel="noreferrer"
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void downloadPdfWithPaywall(
+                                quote.id,
+                                "bom",
+                                quote.quote_number
+                              ).catch((err) =>
+                                setError(
+                                  err instanceof Error
+                                    ? err.message
+                                    : "Erro ao baixar PDF da oficina."
+                                )
+                              )
+                            }
                             title="Ordem de Produção / Oficina"
                             className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
                           >
                             <Wrench className="h-3.5 w-3.5 text-slate-600" />
                             <span className="hidden xl:inline">Oficina</span>
-                          </a>
+                          </button>
                         )}
                         <button
                           type="button"

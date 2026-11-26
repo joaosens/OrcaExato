@@ -728,6 +728,41 @@ def provision_starter_catalog_for_tenant(
 
     session.flush()
 
+    # Cria 1 orçamento demonstrativo para que o novo workspace já possa testar simulação e Paywall de PDF
+    tpl_map = load_template_pricing_map(session, {tpl.id}, tid)
+    company_params = build_company_params(company)
+    now = utc_now()
+    starter_sim = simulate_quote_preview(
+        company=company_params,
+        items=[
+            QuoteItemInput(
+                template=tpl_map[tpl.id],
+                item_label=f"{tpl.name} — Demonstração Inicial",
+                width_mm=1200 if tpl.allow_depth else 1400,
+                height_mm=2100,
+                depth_mm=550 if tpl.allow_depth else 0,
+                quantity=1,
+            )
+        ],
+        discount_cents=0,
+    )
+    persist_quote_from_simulation(
+        session,
+        tenant_id=tid,
+        customer_name="Cliente Demonstração Inicial",
+        customer_phone="(11) 99000-0000",
+        customer_document=None,
+        notes="Proposta inicial gerada no provisionamento do workspace.",
+        status_value="SENT",
+        validity_days=company.quote_validity_days,
+        simulation=starter_sim,
+        quote_number=f"ORC-{now.year}-0001",
+        created_at=now,
+        created_by_name="Sistema",
+        change_reason="Provisionamento inicial do workspace",
+    )
+    session.flush()
+
 
 def seed_database(
     session: Session,

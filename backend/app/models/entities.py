@@ -29,7 +29,27 @@ class Tenant(SQLModel, table=True):
     slug: str = Field(index=True, unique=True, max_length=64)
     name: str = Field(max_length=160)
     active: bool = Field(default=True)
+    plan_tier: str = Field(default="PRO", max_length=20)
+    subscription_status: str = Field(default="ACTIVE_PRO", max_length=32)
+    billing_provider: Optional[str] = Field(default=None, max_length=32)
+    external_payment_ref: Optional[str] = Field(default=None, max_length=120)
+    unlocked_at: Optional[datetime] = Field(default=None)
     created_at: datetime = Field(default_factory=utc_now)
+
+
+class PaymentWebhookEvent(SQLModel, table=True):
+    """Registro auditável e idempotente de webhooks de pagamento (Mercado Pago / Pix)."""
+
+    __tablename__ = "payment_webhook_event"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    event_id: str = Field(index=True, unique=True, max_length=120)
+    provider: str = Field(max_length=32)
+    tenant_id: int = Field(foreign_key="tenant.id", index=True)
+    amount_cents: int = Field(sa_type=BigInteger)
+    status: str = Field(default="PAID", max_length=32)
+    payload_json: str = Field(default="{}", sa_type=Text)
+    processed_at: datetime = Field(default_factory=utc_now)
 
 
 class User(SQLModel, table=True):

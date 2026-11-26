@@ -64,6 +64,11 @@ def _has_legacy_v01_schema(target_engine: Engine) -> bool:
         if "tenant_id" not in quote_cols or "revision_number" not in quote_cols:
             return True
 
+    if "tenant" in table_names:
+        tenant_cols = {col["name"] for col in inspector.get_columns("tenant")}
+        if "plan_tier" not in tenant_cols or "payment_webhook_event" not in table_names:
+            return True
+
     return False
 
 

@@ -23,6 +23,7 @@ import {
   ParametricConfigurator,
 } from "@/components/ParametricConfigurator";
 import { QuoteStatusPill } from "@/components/QuoteStatusPill";
+import { usePaywallModal } from "@/components/PaywallModalContext";
 import {
   api,
   ApiError,
@@ -52,6 +53,7 @@ type DetailTab = "commercial" | "revisions" | "bom" | "cutting";
 export default function QuoteDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const { downloadPdfWithPaywall } = usePaywallModal();
   const quoteId = params.id;
 
   const [role, setRole] = useState<UserRole>("ADMIN");
@@ -317,25 +319,45 @@ export default function QuoteDetailPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <a
-            href={api.getProposalPdfUrl(quote.id)}
-            target="_blank"
-            rel="noreferrer"
+          <button
+            type="button"
+            onClick={() =>
+              void downloadPdfWithPaywall(
+                quote.id,
+                "proposal",
+                quote.quote_number
+              ).catch((err) =>
+                setError(
+                  err instanceof Error ? err.message : "Erro ao baixar PDF."
+                )
+              )
+            }
             className="inline-flex items-center gap-1.5 rounded-md bg-obsidian px-3.5 py-2 text-xs font-semibold text-ice transition hover:bg-graphite"
           >
             <FileText className="h-4 w-4" />
             Baixar PDF Cliente
-          </a>
+          </button>
           {isAdmin && (
-            <a
-              href={api.getBomPdfUrl(quote.id)}
-              target="_blank"
-              rel="noreferrer"
+            <button
+              type="button"
+              onClick={() =>
+                void downloadPdfWithPaywall(
+                  quote.id,
+                  "bom",
+                  quote.quote_number
+                ).catch((err) =>
+                  setError(
+                    err instanceof Error
+                      ? err.message
+                      : "Erro ao baixar Ordem de Produção."
+                  )
+                )
+              }
               className="inline-flex items-center gap-1.5 rounded-md border border-steel/40 bg-graphite px-3.5 py-2 text-xs font-semibold text-ice transition hover:bg-elevated"
             >
               <Wrench className="h-4 w-4" />
               Baixar Ordem de Produção (Oficina)
-            </a>
+            </button>
           )}
           <button
             type="button"

@@ -2,7 +2,8 @@
 
 import React, { useId } from "react";
 import Link from "next/link";
-import { Building2, LogOut } from "lucide-react";
+import { Building2, Crown, LogOut } from "lucide-react";
+import { formatCentsToBRL } from "@/lib/formatters";
 
 export interface DashboardNavItem {
   href: string;
@@ -19,6 +20,9 @@ interface DashboardLayoutProps {
   userEmail?: string;
   roleLabel?: string;
   roleBadgeClass?: string;
+  planTier?: string;
+  upgradePriceCents?: number;
+  onOpenCheckout?: () => void;
   navItems: DashboardNavItem[];
   activeHref: string;
   onLogout?: () => void;
@@ -89,6 +93,9 @@ export function DashboardLayout({
   userEmail,
   roleLabel,
   roleBadgeClass,
+  planTier = "PRO",
+  upgradePriceCents = 29700,
+  onOpenCheckout,
   navItems,
   activeHref,
   onLogout,
@@ -96,6 +103,7 @@ export function DashboardLayout({
   footerRight = "SENS LABS // CENTAVOS & MILÍMETROS INTEIROS",
   children,
 }: DashboardLayoutProps) {
+  const isPro = planTier === "PRO";
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       {/* Blueprint Engineering Sub-bar */}
@@ -154,6 +162,28 @@ export function DashboardLayout({
           </nav>
 
           <div className="flex items-center gap-2">
+            {onOpenCheckout && (
+              isPro ? (
+                <button
+                  type="button"
+                  onClick={onOpenCheckout}
+                  title="Ver detalhes da assinatura PRO"
+                  className="inline-flex items-center gap-1 rounded-sm border border-emerald-300/80 bg-emerald-50/75 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-800 transition hover:bg-emerald-100"
+                >
+                  <Crown className="h-3 w-3" />
+                  <span>PRO ATIVO</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onOpenCheckout}
+                  className="inline-flex items-center gap-1 rounded-md border border-amber-400/80 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900 transition hover:bg-amber-100"
+                >
+                  <Crown className="h-3.5 w-3.5" />
+                  <span>Assinar PRO • {formatCentsToBRL(upgradePriceCents)}/mês</span>
+                </button>
+              )
+            )}
             {(userName || userEmail) && (
               <div className="hidden text-right sm:block">
                 {userName && (

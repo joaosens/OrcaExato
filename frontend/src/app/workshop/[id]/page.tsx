@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, FileSpreadsheet, Package, Scissors } from "lucide-react";
 import { CuttingPlanViewer } from "@/components/CuttingPlanViewer";
 import { QuoteStatusPill } from "@/components/QuoteStatusPill";
+import { usePaywallModal } from "@/components/PaywallModalContext";
 import { api, WorkshopOrderDetail } from "@/lib/api";
 import {
   formatDateTimeBR,
@@ -15,6 +16,7 @@ import {
 
 export default function WorkshopOrderDetailPage() {
   const params = useParams<{ id: string }>();
+  const { downloadPdfWithPaywall } = usePaywallModal();
   const quoteId = params.id;
 
   const [order, setOrder] = useState<WorkshopOrderDetail | null>(null);
@@ -89,15 +91,26 @@ export default function WorkshopOrderDetailPage() {
           </p>
         </div>
 
-        <a
-          href={api.getBomPdfUrl(order.id)}
-          target="_blank"
-          rel="noreferrer"
+        <button
+          type="button"
+          onClick={() =>
+            void downloadPdfWithPaywall(
+              order.id,
+              "bom",
+              order.quote_number
+            ).catch((err) =>
+              setError(
+                err instanceof Error
+                  ? err.message
+                  : "Erro ao baixar Ordem de Produção."
+              )
+            )
+          }
           className="inline-flex items-center gap-2 rounded-md bg-obsidian px-4 py-2.5 text-xs font-bold text-ice transition hover:bg-graphite"
         >
           <FileSpreadsheet className="h-4 w-4" />
           Baixar Ordem de Produção (PDF)
-        </a>
+        </button>
       </div>
 
       {order.notes && (

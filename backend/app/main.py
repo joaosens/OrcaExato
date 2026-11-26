@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import Session
 
 from app.api.routes_auth import router as auth_router
+from app.api.routes_billing import router as billing_router
 from app.api.routes_config import router as config_router
 from app.api.routes_materials import router as materials_router
 from app.api.routes_public import router as public_router
@@ -46,6 +47,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(billing_router)
 app.include_router(config_router)
 app.include_router(materials_router)
 app.include_router(templates_router)

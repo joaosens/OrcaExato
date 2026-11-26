@@ -26,6 +26,57 @@ export interface AuthTenant {
   slug: string;
   name: string;
   active: boolean;
+  plan_tier?: string;
+  subscription_status?: string;
+  upgrade_price_cents?: number;
+}
+
+export interface BillingCheckoutResponse {
+  tenant_id: number;
+  tenant_slug: string;
+  plan_tier: string;
+  subscription_status: string;
+  upgrade_price_cents: number;
+  provider: string;
+  mercadopago_preference_id: string;
+  checkout_url: string;
+  txid: string;
+  pix_key: string;
+  pix_merchant_name: string;
+  pix_brcode: string;
+  pix_qr_svg: string;
+  pix_expiration_minutes: number;
+}
+
+export interface PaywallDetail {
+  code?: string;
+  message?: string;
+  tenant_id?: number;
+  tenant_slug?: string;
+  plan_tier?: string;
+  upgrade_price_cents?: number;
+  provider?: string;
+  mercadopago_preference_id?: string;
+  checkout_url?: string;
+  txid?: string;
+  pix_key?: string;
+  pix_brcode?: string;
+  pix_qr_svg?: string;
+}
+
+export class PaywallError extends Error {
+  status: number;
+  detail: PaywallDetail;
+
+  constructor(detail: PaywallDetail) {
+    super(
+      detail.message ||
+        "Exportação de PDF oficial disponível no plano PRO."
+    );
+    this.name = "PaywallError";
+    this.status = 402;
+    this.detail = detail;
+  }
 }
 
 export interface AuthUser {
@@ -579,7 +630,7 @@ async function request<T>(
     }
   }
 
-  if (!response.ok) {
+    if (!response.ok) {
     let payload: Record<string, unknown> | null = null;
     try {
       payload = (await response.json()) as Record<string, unknown>;
@@ -587,6 +638,9 @@ async function request<T>(
       payload = null;
     }
     const detail = payload?.detail;
+    if (response.status === 402 && detail && typeof detail === "object") {
+      throw new PaywallError(detail as PaywallDetail);
+    }
     let message = `Erro na requisição (${response.status})`;
     if (typeof detail === "string") {
       message = detail;
@@ -622,6 +676,19 @@ export const api = {
       },
       { skipAuth: true }
     ),
+  demoLogin: (
+    role: UserRole,
+    tenant_slug = "atelier-metais",
+    reset_to_free = false
+  ) =>
+    request<AuthSession>(
+      "/api/auth/demo-login",
+      {
+        method: "POST",
+        body: JSON.stringify({ role, tenant_slug, reset_to_free }),
+      },
+      { skipAuth: true }
+    ),
   registerWorkspace: (payload: RegisterWorkspacePayload) =>
     request<AuthSession>(
       "/api/auth/register",
@@ -632,6 +699,31 @@ export const api = {
       { skipAuth: true }
     ),
   getMe: () => request<{ user: AuthUser; tenant: AuthTenant }>("/api/auth/me"),
+
+  // Billing & Checkout Mercado Pago
+  createBillingCheckout: () =>
+    request<BillingCheckoutResponse>("/api/billing/checkout", {
+      method: "POST",
+    }),
+  confirmDemoPayment: (provider: "PIX" | "MERCADOPAGO") =>
+    request<{
+      status: string;
+      tenant_id: number;
+      plan_tier: string;
+      subscription_status: string;
+      provider: string;
+    }>("/api/billing/demo-confirm-payment", {
+      method: "POST",
+      body: JSON.stringify({ provider }),
+    }),
+  resetDemoToFree: () =>
+    request<{
+      tenant_id: number;
+      plan_tier: string;
+      subscription_status: string;
+    }>("/api/billing/demo-reset-free", {
+      method: "POST",
+    }),
 
   // Config
   getConfig: () => request<CompanyConfig>("/api/config"),
@@ -712,11 +804,65 @@ export const api = {
       `/api/workshop/orders/${quoteId}?kerf_mm=${kerfMm}&allow_rotation=${allowRotation}`
     ),
 
-  // PDFs com ?token= para links diretos
+  // PDFs com ?token= para links diretos e download protegido com Paywall 402
   getProposalPdfUrl: (id: number | string) =>
     withJwtQuery(`${API_BASE_URL}/api/quotes/${id}/pdf/proposal`),
   getBomPdfUrl: (id: number | string) =>
     withJwtQuery(`${API_BASE_URL}/api/quotes/${id}/pdf/bom`),
+  downloadProtectedPdf: async (
+    path: string,
+    fallbackFilename: string
+  ): Promise<void> => {
+    const session = getStoredSession();
+    const headers: Record<string, string> = {};
+    if (session?.access_token) {
+      headers.Authorization = `Bearer ${session.access_token}`;
+    }
+    const res = await fetch(`${API_BASE_URL}${path}`, {
+      headers,
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      if (res.status === 402) {
+        let detailObj: PaywallDetail = {
+          code: "PAYWALL_FREE_TIER_LIMIT",
+          message:
+            "Exportação oficial de PDF disponível no plano PRO.",
+        };
+        try {
+          const body = (await res.json()) as { detail?: PaywallDetail };
+          if (body.detail && typeof body.detail === "object") {
+            detailObj = body.detail;
+          }
+        } catch {
+          // ignore JSON parse failure
+        }
+        throw new PaywallError(detailObj);
+      }
+      let msg = `Falha ao gerar PDF (HTTP ${res.status})`;
+      try {
+        const body = (await res.json()) as { detail?: string };
+        if (typeof body.detail === "string") msg = body.detail;
+      } catch {
+        // ignore non-json
+      }
+      throw new ApiError(res.status, msg);
+    }
+
+    const blob = await res.blob();
+    const disp = res.headers.get("Content-Disposition") || "";
+    const match = /filename="?([^"]+)"?/i.exec(disp);
+    const filename = match?.[1] || fallbackFilename;
+
+    const url = window.URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.URL.revokeObjectURL(url);
+  },
 
   // Public Portal (sem JWT)
   getPublicQuote: (token: string) =>

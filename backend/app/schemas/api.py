@@ -27,6 +27,9 @@ class TenantOut(BaseModel):
     slug: str
     name: str
     active: bool
+    plan_tier: str = "PRO"
+    subscription_status: str = "ACTIVE_PRO"
+    upgrade_price_cents: int = 29700
 
 
 class UserOut(BaseModel):
@@ -48,6 +51,28 @@ class LoginRequest(BaseModel):
 class DemoLoginRequest(BaseModel):
     role: UserRole = "ADMIN"
     tenant_slug: str = Field(default="atelier-metais", min_length=2, max_length=64)
+    reset_to_free: bool = False
+
+
+class BillingCheckoutResponse(BaseModel):
+    tenant_id: int
+    tenant_slug: str
+    plan_tier: str
+    subscription_status: str
+    upgrade_price_cents: int
+    provider: str = "MERCADOPAGO"
+    mercadopago_preference_id: str
+    checkout_url: str
+    txid: str
+    pix_key: str
+    pix_merchant_name: str
+    pix_brcode: str
+    pix_qr_svg: str
+    pix_expiration_minutes: int = 30
+
+
+class DemoConfirmPaymentRequest(BaseModel):
+    provider: Literal["PIX", "MERCADOPAGO"] = "PIX"
 
 
 class RegisterWorkspaceRequest(BaseModel):

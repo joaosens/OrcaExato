@@ -32,6 +32,19 @@ from app.seed import provision_starter_catalog_for_tenant
 router = APIRouter(tags=["auth"])
 
 
+def _tenant_out(tenant: Tenant) -> TenantOut:
+    assert tenant.id is not None
+    return TenantOut(
+        id=tenant.id,
+        slug=tenant.slug,
+        name=tenant.name,
+        active=tenant.active,
+        plan_tier=tenant.plan_tier,
+        subscription_status=tenant.subscription_status,
+        upgrade_price_cents=settings.PRO_PLAN_PRICE_CENTS,
+    )
+
+
 def _build_token_response(user: User, tenant: Tenant) -> AuthTokenResponse:
     assert user.id is not None
     access_token = create_access_token(
@@ -46,7 +59,7 @@ def _build_token_response(user: User, tenant: Tenant) -> AuthTokenResponse:
         access_token=access_token,
         token_type="bearer",
         user=UserOut.model_validate(user),
-        tenant=TenantOut.model_validate(tenant),
+        tenant=_tenant_out(tenant),
     )
 
 
@@ -91,6 +104,8 @@ def register_workspace(
         slug=slug,
         name=payload.company_name.strip(),
         active=True,
+        plan_tier="FREE",
+        subscription_status="TRIAL_FREE",
     )
     session.add(tenant)
     session.flush()
@@ -182,6 +197,16 @@ def demo_login(
             detail=f"Usuário demo '{payload.role}' não encontrado para '{slug}'.",
         )
 
+    if payload.reset_to_free:
+        tenant.plan_tier = "FREE"
+        tenant.subscription_status = "TRIAL_FREE"
+        tenant.billing_provider = None
+        tenant.external_payment_ref = None
+        tenant.unlocked_at = None
+        session.add(tenant)
+        session.commit()
+        session.refresh(tenant)
+
     return _build_token_response(user, tenant)
 
 
@@ -199,5 +224,5 @@ def get_me(
         )
     return AuthMeResponse(
         user=UserOut.model_validate(current_user),
-        tenant=TenantOut.model_validate(tenant),
+        tenant=_tenant_out(tenant),
     )
